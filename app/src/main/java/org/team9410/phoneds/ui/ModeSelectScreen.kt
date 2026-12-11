@@ -77,7 +77,7 @@ fun ModeSelectScreen(
             Spacer(Modifier.height(10.dp))
             ModeCard(
                 title = "Controller",
-                description = "USB-C (Backbone, Kishi) or Bluetooth",
+                description = "USB-C or Bluetooth: Xbox, PlayStation, Backbone",
                 statusText = controllerName ?: "No controller connected",
                 statusColor = if (controllerName != null) DsColors.Enabled else DsColors.TextDim,
                 onClick = { onSelect(InputMode.Controller) },
