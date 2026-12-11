@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DriverStation" parent="android:Theme.Material.NoActionBar" />
+    <!-- Black window background so there's no white flash while the app starts -->
+    <style name="Theme.DriverStation" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/powerhouse_black</item>
+    </style>
 </resources>

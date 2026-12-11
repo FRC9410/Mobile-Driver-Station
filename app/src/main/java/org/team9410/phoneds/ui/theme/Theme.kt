@@ -5,8 +5,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+// Team 9410 Powerhouse: black, white and lightning-bolt gold (from the logo kit)
 object DsColors {
-    val Background = Color(0xFF101214)
+    val Gold = Color(0xFFEFCC3C)
+    val Background = Color(0xFF0D0E10)
     val Bar = Color(0xFF181B1F)
     val ControlFill = Color(0xFF1E2227)
     val ControlPressed = Color(0xFF353B43)
@@ -20,7 +22,8 @@ object DsColors {
     val Disabled = Color(0xFF5F6670)
     val Enabled = Color(0xFF2ECC71)
     val EStop = Color(0xFFE53935)
-    val Warning = Color(0xFFFFB300)
+    // Orange, not gold, so a warning never looks like team branding
+    val Warning = Color(0xFFFF8A00)
 
     // Face button letters, muted so STOP is the only big red thing on screen
     val FaceA = Color(0xFF6CCF7F)
@@ -33,7 +36,12 @@ object DsColors {
 @Composable
 fun DriverStationTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = darkColorScheme(background = DsColors.Background, surface = DsColors.Background),
+        colorScheme = darkColorScheme(
+            primary = DsColors.Gold,
+            onPrimary = DsColors.Background,
+            background = DsColors.Background,
+            surface = DsColors.Background,
+        ),
         content = content,
     )
 }
