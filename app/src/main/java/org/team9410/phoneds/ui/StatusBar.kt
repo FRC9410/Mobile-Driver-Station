@@ -23,37 +23,45 @@ import java.util.Locale
 
 @Composable
 fun StatusBar(status: RobotStatus, modifier: Modifier = Modifier) {
-    Row(
-        modifier.background(DsColors.Bar).padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
-        StatusLight(status.codeRunning, "Code")
-        Text(
-            status.batteryVolts?.let { String.format(Locale.US, "%.1f V", it) } ?: "-- V",
-            color = DsColors.Text,
-            fontWeight = FontWeight.Medium,
-        )
-        Spacer(Modifier.weight(1f))
+    // A Box, not a Row, so the state label sits in the true center no matter how wide the sides are
+    Box(modifier.background(DsColors.Bar).padding(horizontal = 12.dp)) {
+        Row(
+            Modifier.align(Alignment.CenterStart),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
+            StatusLight(status.codeRunning, "Code")
+            Text(
+                status.batteryVolts?.let { String.format(Locale.US, "%.1f V", it) } ?: "-- V",
+                color = DsColors.Text,
+                fontWeight = FontWeight.Medium,
+            )
+        }
         Text(
             modeLabel(status.mode),
             color = modeColor(status.mode),
             fontWeight = FontWeight.Black,
             fontSize = 18.sp,
             letterSpacing = 1.sp,
+            modifier = Modifier.align(Alignment.Center),
         )
-        Spacer(Modifier.weight(1f))
-        Text(
-            "UI PREVIEW",
-            color = DsColors.Warning,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .background(DsColors.Warning.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
-                .padding(horizontal = 6.dp, vertical = 2.dp),
-        )
-        Text("${status.teamNumber}", color = DsColors.TextDim, fontWeight = FontWeight.Medium)
+        Row(
+            Modifier.align(Alignment.CenterEnd),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                "UI PREVIEW",
+                color = DsColors.Warning,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .background(DsColors.Warning.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+            Text("${status.teamNumber}", color = DsColors.TextDim, fontWeight = FontWeight.Medium)
+        }
     }
 }
 
