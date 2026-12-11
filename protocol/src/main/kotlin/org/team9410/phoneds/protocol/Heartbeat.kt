@@ -14,9 +14,8 @@ class Heartbeat {
     }
 
     companion object {
-        // Off for now while sim driving is sorted out (2026-12-11).
-        // Turn it back on before using a robot whose DEMO_MODE is true, or that robot won't move.
-        const val SEND = false
+        // Robots with DEMO_MODE on won't move without it
+        const val SEND = true
         const val SLOT = 1
         private const val MIN = -100
         private const val MAX = 100
