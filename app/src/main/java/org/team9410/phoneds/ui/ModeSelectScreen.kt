@@ -44,7 +44,7 @@ enum class InputMode { Controller, Touch }
 fun ModeSelectScreen(
     controllerName: String?,
     teamNumber: Int,
-    robotAddress: String,
+    connectionText: String,
     onSelect: (InputMode) -> Unit,
     onPairBluetooth: () -> Unit,
     onSettings: () -> Unit,
@@ -103,7 +103,7 @@ fun ModeSelectScreen(
                 onClick = { onSelect(InputMode.Touch) },
             )
             Spacer(Modifier.height(10.dp))
-            SettingsButton(teamNumber, robotAddress, onSettings)
+            SettingsButton(teamNumber, connectionText, onSettings)
         }
     }
 }
@@ -169,7 +169,7 @@ private fun PillButton(text: String, onClick: () -> Unit) {
 
 // Gold-outlined row so Settings is easy to find, with the current team and robot address
 @Composable
-private fun SettingsButton(teamNumber: Int, robotAddress: String, onClick: () -> Unit) {
+private fun SettingsButton(teamNumber: Int, connectionText: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier
@@ -186,7 +186,7 @@ private fun SettingsButton(teamNumber: Int, robotAddress: String, onClick: () ->
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("Settings", color = DsColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Black)
-            Text("Team $teamNumber · $robotAddress", color = DsColors.TextDim, fontSize = 13.sp, maxLines = 1)
+            Text("Team $teamNumber · $connectionText", color = DsColors.TextDim, fontSize = 13.sp, maxLines = 1)
         }
         Text("›", color = DsColors.Accent, fontSize = 28.sp)
     }

@@ -5,20 +5,41 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import org.team9410.phoneds.protocol.RobotAddress
-import org.team9410.phoneds.ui.theme.AccentColor
+import org.team9410.phoneds.ui.theme.PowerhouseGold
 
 const val POWERHOUSE_TEAM = 9410
 const val DEFAULT_TEAM = POWERHOUSE_TEAM
-val DEFAULT_ACCENT = AccentColor.PowerhouseGold.color.toArgb()
+val DEFAULT_ACCENT = PowerhouseGold.toArgb()
 
-// Which team's robot to talk to. customAddress overrides 10.TE.AM.2, e.g. for testing against a simulator.
+// Where the driver station sends packets. The first two need no typing.
+enum class Connection(val label: String, val needsAddress: Boolean, val hint: String) {
+    RobotRadio("Robot radio", false, "Uses 10.TE.AM.2 from the team number"),
+    Systemcore("Systemcore Wi-Fi", false, "Systemcore's own Wi-Fi network, ${RobotAddress.SYSTEMCORE}"),
+    Simulator("Simulator on a laptop", true, "The laptop running the WPILib simulation, on the same Wi-Fi"),
+    Custom("Custom address", true, "Any robot or computer on the network"),
+}
+
 data class TeamSettings(
     val teamNumber: Int = DEFAULT_TEAM,
+    val connection: Connection = Connection.RobotRadio,
+    // Only used when the connection needs a typed address
     val customAddress: String? = null,
     // Accent color as ARGB, e.g. 0xFFEFCC3C (Powerhouse gold)
     val accent: Int = DEFAULT_ACCENT,
 ) {
-    val robotAddress: String get() = customAddress ?: RobotAddress.forTeam(teamNumber)
+    val robotAddress: String get() = when (connection) {
+        Connection.RobotRadio -> RobotAddress.forTeam(teamNumber)
+        Connection.Systemcore -> RobotAddress.SYSTEMCORE
+        Connection.Simulator, Connection.Custom -> customAddress ?: RobotAddress.forTeam(teamNumber)
+    }
+
+    // Short text for the menu, e.g. "10.94.10.2" or "Simulator 192.168.1.50"
+    val connectionSummary: String get() = when (connection) {
+        Connection.RobotRadio -> robotAddress
+        Connection.Systemcore -> "Systemcore $robotAddress"
+        Connection.Simulator -> "Simulator $robotAddress"
+        Connection.Custom -> "Custom $robotAddress"
+    }
 
     // The Powerhouse logo is only shown for team 9410
     val isPowerhouse: Boolean get() = teamNumber == POWERHOUSE_TEAM
@@ -32,32 +53,35 @@ class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("team_settings", Context.MODE_PRIVATE)
 
     // Anything missing or invalid falls back to the defaults
-    fun load(): TeamSettings = TeamSettings(
-        teamNumber = prefs.getInt(KEY_TEAM, DEFAULT_TEAM).takeIf(RobotAddress::isValidTeam) ?: DEFAULT_TEAM,
-        customAddress = prefs.getString(KEY_ADDRESS, null)?.takeIf(RobotAddress::isValidIpv4),
-        accent = loadAccent(),
-    )
-
-    private fun loadAccent(): Int {
-        if (prefs.contains(KEY_ACCENT_ARGB)) return prefs.getInt(KEY_ACCENT_ARGB, DEFAULT_ACCENT)
-        // Older versions saved a preset name
-        val preset = AccentColor.entries.firstOrNull { it.name == prefs.getString(KEY_ACCENT_PRESET, null) }
-        return preset?.color?.toArgb() ?: DEFAULT_ACCENT
+    fun load(): TeamSettings {
+        val address = prefs.getString(KEY_ADDRESS, null)?.takeIf(RobotAddress::isValidIpv4)
+        val savedConnection = Connection.entries.firstOrNull { it.name == prefs.getString(KEY_CONNECTION, null) }
+        // Older versions saved only a custom address
+        var connection = savedConnection ?: if (address != null) Connection.Custom else Connection.RobotRadio
+        if (connection.needsAddress && address == null) connection = Connection.RobotRadio
+        return TeamSettings(
+            teamNumber = prefs.getInt(KEY_TEAM, DEFAULT_TEAM).takeIf(RobotAddress::isValidTeam) ?: DEFAULT_TEAM,
+            connection = connection,
+            customAddress = address,
+            accent = prefs.getInt(KEY_ACCENT_ARGB, DEFAULT_ACCENT),
+        )
     }
 
     fun save(settings: TeamSettings) {
         prefs.edit {
             putInt(KEY_TEAM, settings.teamNumber)
+            putString(KEY_CONNECTION, settings.connection.name)
             if (settings.customAddress == null) remove(KEY_ADDRESS) else putString(KEY_ADDRESS, settings.customAddress)
             putInt(KEY_ACCENT_ARGB, settings.accent)
-            remove(KEY_ACCENT_PRESET)
+            remove(KEY_OLD_ACCENT_PRESET)
         }
     }
 
     private companion object {
         const val KEY_TEAM = "team_number"
+        const val KEY_CONNECTION = "connection"
         const val KEY_ADDRESS = "custom_address"
         const val KEY_ACCENT_ARGB = "accent_argb"
-        const val KEY_ACCENT_PRESET = "accent_color"
+        const val KEY_OLD_ACCENT_PRESET = "accent_color"
     }
 }

@@ -3,7 +3,6 @@ package org.team9410.phoneds.ui.controls
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -41,13 +39,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.team9410.phoneds.ui.theme.AccentColor
 import org.team9410.phoneds.ui.theme.ColorHex
 import org.team9410.phoneds.ui.theme.DsColors
 import org.team9410.phoneds.ui.theme.accentClash
 import org.team9410.phoneds.ui.theme.toHsv
 
-// Pick any accent color: a saturation/brightness square, a hue bar, quick presets, or a typed hex code.
+// Pick any accent color: a saturation/brightness square, a hue bar, or a typed hex code.
 // Calls onChange with an ARGB int whenever the color changes.
 @Composable
 fun ColorPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -59,7 +56,7 @@ fun ColorPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifie
     var value by remember { mutableFloatStateOf(start.value) }
     var hexText by remember { mutableStateOf(ColorHex.format(argb)) }
 
-    // Presets and Reset change the color from outside; follow them
+    // Reset and typed hex codes change the color from outside; follow them
     LaunchedEffect(argb) {
         val current = Color.hsv(hue, saturation, value).toArgb()
         if (current != argb) {
@@ -80,7 +77,7 @@ fun ColorPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifie
         currentOnChange(next)
     }
 
-    // Landscape layout: color square and hue bar on the left, presets and hex on the right
+    // Landscape layout: color square and hue bar on the left, preview and hex on the right
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Left to right: grey to full color. Top to bottom: bright to dark.
@@ -141,14 +138,6 @@ fun ColorPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifie
         }
 
         Column(Modifier.width(196.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AccentColor.entries.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { preset ->
-                        val presetArgb = preset.color.toArgb()
-                        Swatch(preset.color, selected = presetArgb == argb, onClick = { onChange(presetArgb) })
-                    }
-                }
-            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(34.dp).clip(CircleShape).background(Color(argb)).border(2.dp, DsColors.ControlOutline, CircleShape))
                 Box(Modifier.width(10.dp))
@@ -177,17 +166,4 @@ fun ColorPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifie
             }
         }
     }
-}
-
-@Composable
-private fun Swatch(color: Color, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(32.dp)
-            .clip(CircleShape)
-            .border(3.dp, if (selected) DsColors.Text else Color.Transparent, CircleShape)
-            .padding(5.dp)
-            .background(color, CircleShape)
-            .clickable(onClick = onClick),
-    )
 }

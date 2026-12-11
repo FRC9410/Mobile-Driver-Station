@@ -8,20 +8,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
-// Accent presets for Settings. No red, green or orange: those mean e-stop, enabled and warning.
-enum class AccentColor(val label: String, val color: Color) {
-    PowerhouseGold("Gold", Color(0xFFEFCC3C)),
-    Blue("Blue", Color(0xFF4F8DF7)),
-    Purple("Purple", Color(0xFFA77BF3)),
-    Cyan("Cyan", Color(0xFF3CC8E0)),
-    Pink("Pink", Color(0xFFF06AAE)),
-    Silver("Silver", Color(0xFFC7CDD4)),
-}
+// Lightning-bolt gold from the 9410 Powerhouse logo kit, the default accent
+val PowerhouseGold = Color(0xFFEFCC3C)
 
 // Team 9410 Powerhouse: black, white and lightning-bolt gold (from the logo kit)
 object DsColors {
     // Brand accent, gold by default. It's Compose state, so every screen updates when Settings changes it.
-    var Accent by mutableStateOf(AccentColor.PowerhouseGold.color)
+    var Accent by mutableStateOf(PowerhouseGold)
     val Background = Color(0xFF000000)
     val Bar = Color(0xFF181B1F)
     val ControlFill = Color(0xFF1E2227)

@@ -24,12 +24,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,6 +51,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.protocol.RobotAddress
+import org.team9410.phoneds.settings.Connection
 import org.team9410.phoneds.settings.TeamSettings
 import org.team9410.phoneds.ui.controls.ColorPicker
 import org.team9410.phoneds.ui.theme.DriverStationTheme
@@ -60,12 +66,12 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     var teamText by remember { mutableStateOf(current.teamNumber.toString()) }
-    var useCustom by remember { mutableStateOf(current.customAddress != null) }
+    var connection by remember { mutableStateOf(current.connection) }
     var addressText by remember { mutableStateOf(current.customAddress ?: "") }
     var accent by remember { mutableIntStateOf(current.accent) }
 
     val team = teamText.toIntOrNull()?.takeIf(RobotAddress::isValidTeam)
-    val addressOk = !useCustom || RobotAddress.isValidIpv4(addressText)
+    val addressOk = !connection.needsAddress || RobotAddress.isValidIpv4(addressText)
     val canSave = team != null && addressOk
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -103,7 +109,7 @@ fun SettingsScreen(
                 Spacer(Modifier.weight(1f))
                 TabChip("Team", tab == SettingsTab.Team, Color(accent), hasError = !canSave) { tab = SettingsTab.Team }
                 Spacer(Modifier.width(8.dp))
-                TabChip("Colors", tab == SettingsTab.Colors, Color(accent)) { tab = SettingsTab.Colors }
+                TabChip("Theme", tab == SettingsTab.Theme, Color(accent)) { tab = SettingsTab.Theme }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -130,30 +136,17 @@ fun SettingsScreen(
                         )
 
                         Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("Custom robot address", color = DsColors.Text, fontWeight = FontWeight.Medium)
-                                    Text("For testing, e.g. a simulator", color = DsColors.TextDim, fontSize = 13.sp)
-                                }
-                                Switch(
-                                    checked = useCustom,
-                                    onCheckedChange = { useCustom = it },
-                                    colors = SwitchDefaults.colors(
-                                        checkedTrackColor = Color(accent),
-                                        checkedThumbColor = DsColors.Background,
-                                    ),
-                                )
-                            }
-                            if (useCustom) {
+                            ConnectionDropdown(connection, onSelect = { connection = it }, colors = fieldColors)
+                            if (connection.needsAddress) {
                                 OutlinedTextField(
                                     value = addressText,
                                     onValueChange = { addressText = it.filter { c -> c.isDigit() || c == '.' }.take(15) },
-                                    label = { Text("Robot address") },
+                                    label = { Text(if (connection == Connection.Simulator) "Laptop address" else "Robot address") },
                                     placeholder = { Text("192.168.1.50") },
                                     singleLine = true,
                                     isError = !addressOk,
                                     supportingText = {
-                                        if (!addressOk) Text("Enter an address like 10.94.10.2", color = DsColors.EStop)
+                                        if (!addressOk) Text("Enter an address like 192.168.1.50", color = DsColors.EStop)
                                     },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     colors = fieldColors,
@@ -162,7 +155,7 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    SettingsTab.Colors -> ColorPicker(accent, onChange = { accent = it }, modifier = Modifier.fillMaxWidth())
+                    SettingsTab.Theme -> ColorPicker(accent, onChange = { accent = it }, modifier = Modifier.fillMaxWidth())
                 }
             }
 
@@ -173,7 +166,7 @@ fun SettingsScreen(
                     onClick = {
                         val defaults = TeamSettings()
                         teamText = defaults.teamNumber.toString()
-                        useCustom = false
+                        connection = defaults.connection
                         addressText = ""
                         accent = defaults.accent
                     },
@@ -185,7 +178,7 @@ fun SettingsScreen(
                 Button(
                     onClick = {
                         if (team != null && addressOk) {
-                            onSave(TeamSettings(team, if (useCustom) addressText.trim() else null, accent))
+                            onSave(TeamSettings(team, connection, if (connection.needsAddress) addressText.trim() else null, accent))
                         }
                     },
                     enabled = canSave,
@@ -202,7 +195,36 @@ fun SettingsScreen(
     }
 }
 
-private enum class SettingsTab { Team, Colors }
+private enum class SettingsTab { Team, Theme }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConnectionDropdown(selected: Connection, onSelect: (Connection) -> Unit, colors: TextFieldColors) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = selected.label,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Connect to") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            supportingText = { Text(selected.hint, color = DsColors.TextDim) },
+            colors = colors,
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            Connection.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.label) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
 
 // Pill-shaped tab. A red dot marks a tab with something to fix before saving.
 @Composable

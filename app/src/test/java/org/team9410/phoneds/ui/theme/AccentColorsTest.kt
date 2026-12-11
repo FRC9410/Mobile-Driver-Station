@@ -39,12 +39,7 @@ class AccentColorsTest {
     }
 
     @Test
-    fun presetsDontClash() {
-        AccentColor.entries.forEach { preset ->
-            val argb = preset.color.toArgb()
-            assertNull(preset.name, accentClash(argb))
-        }
-    }
+    fun defaultGoldDoesntClash() = assertNull(accentClash(PowerhouseGold.toArgb()))
 
     @Test
     fun clashes() {
