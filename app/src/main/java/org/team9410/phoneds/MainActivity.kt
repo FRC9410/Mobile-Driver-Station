@@ -79,12 +79,24 @@ class MainActivity : ComponentActivity() {
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
         app.gamepad.onMotion(event) || super.dispatchGenericMotionEvent(event)
 
-    // Gamepad buttons. Every gamepad key is swallowed so none of them can leave the app.
-    // Done here, not in onKeyDown, so D-pad keys reach us before Compose uses them to move focus.
+    // Volume buttons first (e-stop), then gamepad buttons. Every gamepad key is swallowed so none of them can leave the app.
+    // Done here, not in onKeyDown, so keys reach us before Compose uses them to move focus.
     // Lint mistakes this for androidx's restricted override; Activity.dispatchKeyEvent is public.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        app.gamepad.onKey(event) || super.dispatchKeyEvent(event)
+        handleVolumeEStop(event) || app.gamepad.onKey(event) || super.dispatchKeyEvent(event)
+
+    // On the driving screens either volume button e-stops the moment it's pressed, and the volume never changes.
+    // On the menu and settings (robot always disabled) the buttons work as normal volume keys.
+    private fun handleVolumeEStop(event: KeyEvent): Boolean {
+        val isVolumeKey = event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+            event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+            event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE
+        if (!isVolumeKey || app.inputMode == null) return false
+        if (event.action == KeyEvent.ACTION_DOWN) app.robot.onEStop()
+        // Swallow down, repeat and up so the phone volume doesn't move
+        return true
+    }
 
     // Leaving the screen always disables and lets go of every control
     override fun onStop() {
