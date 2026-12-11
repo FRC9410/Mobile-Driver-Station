@@ -1,8 +1,10 @@
 package org.team9410.phoneds
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -10,6 +12,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,9 +26,29 @@ import org.team9410.phoneds.ui.InputMode
 import org.team9410.phoneds.ui.ModeSelectScreen
 import org.team9410.phoneds.ui.SettingsScreen
 import org.team9410.phoneds.ui.theme.DriverStationTheme
+import org.team9410.phoneds.ui.withLink
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as PhoneDsApp
+
+    // Android 17 asks the user before an app can reach devices on the local network (the robot).
+    // The link starts either way; without the permission nothing gets through.
+    private val askLocalNetwork = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (isStarted) app.startLink()
+    }
+    private var isStarted = false
+
+    override fun onStart() {
+        super.onStart()
+        isStarted = true
+        if (Build.VERSION.SDK_INT >= 37 &&
+            checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED
+        ) {
+            askLocalNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        } else {
+            app.startLink()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,7 +74,7 @@ class MainActivity : ComponentActivity() {
                             onSettings = app::openSettings,
                         )
                         app.inputMode == InputMode.Controller -> ControllerScreen(
-                            status = robot.status,
+                            status = robot.status.withLink(app.link),
                             controllerName = app.gamepad.controllerName,
                             input = app.gamepad.input,
                             onEnableHeld = robot::onEnableHeld,
@@ -61,7 +84,7 @@ class MainActivity : ComponentActivity() {
                             onMenu = app::openMenu,
                         )
                         else -> DriverStationScreen(
-                            status = robot.status,
+                            status = robot.status.withLink(app.link),
                             controller = app.onScreenController,
                             onEnableHeld = robot::onEnableHeld,
                             onClearEStop = robot::onClearEStop,
@@ -101,7 +124,9 @@ class MainActivity : ComponentActivity() {
     // Leaving the screen always disables and lets go of every control
     override fun onStop() {
         super.onStop()
+        isStarted = false
         app.robot.onDisable()
+        app.stopLink()
         app.onScreenController.reset()
         app.gamepad.reset()
     }

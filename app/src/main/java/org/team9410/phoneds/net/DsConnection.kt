@@ -1,0 +1,210 @@
+package org.team9410.phoneds.net
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import org.team9410.phoneds.protocol.DisabledLink
+import org.team9410.phoneds.protocol.DsProtocol
+import org.team9410.phoneds.protocol.JoystickState
+import org.team9410.phoneds.protocol.LinkHealth
+import org.team9410.phoneds.protocol.LinkSnapshot
+import org.team9410.phoneds.protocol.SequenceCounter
+import org.team9410.phoneds.protocol.StatusPacket
+import java.io.IOException
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.SocketTimeoutException
+import java.time.Instant
+import java.util.TimeZone
+import java.util.concurrent.atomic.AtomicReference
+
+// Sends a packet to the robot every 20 ms and listens for its replies on port 1150.
+// Runs on two background threads so a busy UI never delays packets.
+// Robot Wi-Fi has no internet, so sockets are bound to Wi-Fi; otherwise Android would send over cellular.
+class DsConnection(
+    context: Context,
+    // Read on the send thread every tick
+    private val joystick: () -> JoystickState?,
+    private val eStop: () -> Boolean,
+    // Called on the main thread when what we know about the robot changes
+    private val onStatus: (LinkSnapshot) -> Unit,
+) {
+    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    @Volatile private var running = false
+    @Volatile private var address: InetAddress? = null
+    @Volatile private var wifi: Network? = null
+    @Volatile private var reopen = true
+    private val socket = AtomicReference<DatagramSocket?>(null)
+    private var sendThread: Thread? = null
+    private var receiveThread: Thread? = null
+
+    // Replies are handed from the receive thread to the send thread, which owns LinkHealth
+    private val lastReply = AtomicReference<Pair<StatusPacket, Long>?>(null)
+
+    private val wifiCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            wifi = network
+            reopen = true
+        }
+
+        override fun onLost(network: Network) {
+            if (wifi == network) {
+                wifi = null
+                reopen = true
+            }
+        }
+    }
+
+    fun start(robotAddress: String) {
+        if (running) stop()
+        address = try {
+            InetAddress.getByName(robotAddress)
+        } catch (e: IOException) {
+            Log.w(TAG, "Bad address $robotAddress", e)
+            null
+        }
+        running = true
+        reopen = true
+        val request = NetworkRequest.Builder()
+            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            // Robot radios and Systemcore have no internet
+            .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
+        connectivity.registerNetworkCallback(request, wifiCallback)
+        sendThread = Thread(::sendLoop, "ds-send").apply {
+            priority = Thread.MAX_PRIORITY
+            start()
+        }
+        receiveThread = Thread(::receiveLoop, "ds-receive").apply { start() }
+    }
+
+    fun stop() {
+        if (!running) return
+        running = false
+        try {
+            connectivity.unregisterNetworkCallback(wifiCallback)
+        } catch (_: IllegalArgumentException) {
+            // Already unregistered
+        }
+        socket.getAndSet(null)?.close()
+        sendThread?.join(200)
+        receiveThread?.join(200)
+        sendThread = null
+        receiveThread = null
+        wifi = null
+        lastReply.set(null)
+        mainHandler.post { onStatus(LinkSnapshot()) }
+    }
+
+    private fun sendLoop() {
+        val health = LinkHealth()
+        val sequence = SequenceCounter()
+        val timeZone = TimeZone.getDefault().id
+        var lastPosted: LinkSnapshot? = null
+        var next = System.nanoTime()
+        while (running) {
+            if (reopen) {
+                reopen = false
+                openSocket()
+                health.reset()
+            }
+            val now = System.nanoTime()
+            lastReply.getAndSet(null)?.let { (packet, at) -> health.onReply(packet, at) }
+            val snapshot = health.snapshot(now)
+
+            val target = address
+            val s = socket.get()
+            if (target != null && s != null) {
+                val bytes = DisabledLink.packet(
+                    sequence = sequence.next(),
+                    eStop = eStop(),
+                    joystick = joystick(),
+                    dateRequested = snapshot.dateRequested,
+                    now = Instant.now(),
+                    timeZone = timeZone,
+                ).encode()
+                try {
+                    s.send(DatagramPacket(bytes, bytes.size, target, DsProtocol.ROBOT_PORT))
+                } catch (e: IOException) {
+                    // No route yet (Wi-Fi off, wrong network). Keep trying every tick.
+                    Log.v(TAG, "send failed: ${e.message}")
+                }
+            }
+
+            if (snapshot != lastPosted) {
+                lastPosted = snapshot
+                mainHandler.post { if (running) onStatus(snapshot) }
+            }
+
+            // Fixed 20 ms rate. If we fall far behind, start counting again instead of bursting.
+            next += DsProtocol.SEND_PERIOD_MS * 1_000_000
+            val wait = next - System.nanoTime()
+            if (wait > 0) {
+                Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt())
+            } else if (wait < -100_000_000) {
+                next = System.nanoTime()
+            }
+        }
+    }
+
+    private fun receiveLoop() {
+        val buffer = ByteArray(1500)
+        while (running) {
+            val s = socket.get()
+            if (s == null) {
+                Thread.sleep(20)
+                continue
+            }
+            try {
+                val packet = DatagramPacket(buffer, buffer.size)
+                s.receive(packet)
+                // Only listen to the robot we're talking to
+                if (packet.address != address) continue
+                StatusPacket.decode(buffer, packet.length)?.let { lastReply.set(it to System.nanoTime()) }
+            } catch (_: SocketTimeoutException) {
+                // Lets the loop notice stop() and socket changes
+            } catch (e: IOException) {
+                // Socket was closed while switching networks
+                if (running) Thread.sleep(20)
+            }
+        }
+    }
+
+    // One socket on port 1150 for both sending and receiving, bound to Wi-Fi when there is one.
+    // With no Wi-Fi network (e.g. the phone is the hotspot) it's left unbound so Android picks the route.
+    private fun openSocket() {
+        socket.getAndSet(null)?.close()
+        val s = try {
+            DatagramSocket(null).apply {
+                reuseAddress = true
+                soTimeout = 100
+                bind(InetSocketAddress(DsProtocol.DS_PORT))
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "Can't open port ${DsProtocol.DS_PORT}", e)
+            reopen = true
+            return
+        }
+        wifi?.let { network ->
+            try {
+                network.bindSocket(s)
+            } catch (e: IOException) {
+                Log.w(TAG, "Can't bind to Wi-Fi", e)
+            }
+        }
+        socket.set(s)
+    }
+
+    private companion object {
+        const val TAG = "DsConnection"
+    }
+}

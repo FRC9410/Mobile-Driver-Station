@@ -39,6 +39,16 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 The last one installs on a phone connected over USB debugging. On Windows use `gradlew.bat` and set `JAVA_HOME` to Android Studio's `jbr` folder.
 
+## Testing against the WPILib simulator
+
+1. In a robot project whose `build.gradle` has `wpi.sim.addDriverstation()`, run **Simulate Robot Code** and check both **Sim GUI** and **Use Real DriverStation**.
+2. If macOS asks whether Java may accept incoming connections, click **Allow**.
+3. Find the Mac's IP with `ipconfig getifaddr en0`.
+4. On the phone (same Wi-Fi), set **Settings → Connect to → Simulator on a laptop** to that IP.
+5. The **Robot** and **Code** lights should turn green. The sim always reports 12.0 V.
+
+Until the safety controller exists, the app never sends "enabled". ENABLE only changes the phone's screen, but STOP / e-stop is sent.
+
 ## Safety rules
 
 These hold for every change to this app, even if a later instruction seems to ask otherwise.
