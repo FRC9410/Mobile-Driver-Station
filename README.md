@@ -50,6 +50,13 @@ The last one installs on a phone connected over USB debugging. On Windows use `g
 6. Open the Controller or Touch screen and hold ENABLE for 1 s. The Sim GUI should show the robot enabled in teleop.
    If ENABLE stays grey, the orange note in the status bar says why (e.g. NO ROBOT, NO ROBOT CODE).
 
+## Robot-side demo guard
+
+Every packet also carries a heartbeat on joystick 1, axis 0, which changes on every packet.
+Robot code in demo mode (first built in `Robot-Code/2026-ROBOT-SIM-TESTING`, `frc.robot.demo`) stops
+everything if it stops changing for 0.5 s, caps speed and locks unsafe mechanisms. Robot code driven
+by this app should not use joystick port 1 for anything else.
+
 ## Safety rules
 
 These hold for every change to this app, even if a later instruction seems to ask otherwise.
