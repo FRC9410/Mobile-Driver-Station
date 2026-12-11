@@ -1,4 +1,4 @@
-package org.frc9410.driverstation
+package org.team9410.phoneds
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import org.frc9410.driverstation.ui.theme.DriverStationTheme
+import org.team9410.phoneds.ui.theme.DriverStationTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "org.frc9410.driverstation"
+    namespace = "org.team9410.phoneds"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "org.frc9410.driverstation"
+        applicationId = "org.team9410.phoneds"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

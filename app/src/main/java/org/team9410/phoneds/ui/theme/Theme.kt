@@ -1,4 +1,4 @@
-package org.frc9410.driverstation.ui.theme
+package org.team9410.phoneds.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme

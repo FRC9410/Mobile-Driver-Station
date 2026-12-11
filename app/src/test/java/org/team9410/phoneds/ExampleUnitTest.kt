@@ -1,4 +1,4 @@
-package org.frc9410.driverstation
+package org.team9410.phoneds
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
