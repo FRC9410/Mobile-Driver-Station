@@ -20,6 +20,7 @@ object XboxAxis {
 
 // One snapshot of controller input. Both the on-screen controls and a paired gamepad produce this.
 // Sticks run -1..1 with up = negative Y (same as a real Xbox controller). Triggers run 0..1.
+// pov is the D-pad as WPILib POV 0: -1 when not pressed, else degrees clockwise from up.
 data class XboxInput(
     val leftX: Float = 0f,
     val leftY: Float = 0f,
@@ -28,6 +29,7 @@ data class XboxInput(
     val leftTrigger: Float = 0f,
     val rightTrigger: Float = 0f,
     val buttons: Set<XboxButton> = emptySet(),
+    val pov: Int = -1,
 ) {
     companion object {
         val Neutral = XboxInput()

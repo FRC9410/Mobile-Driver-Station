@@ -24,5 +24,6 @@ class XboxInputTest {
         val n = XboxInput.Neutral
         assertEquals(listOf(0f, 0f, 0f, 0f, 0f, 0f), listOf(n.leftX, n.leftY, n.rightX, n.rightY, n.leftTrigger, n.rightTrigger))
         assertEquals(emptySet<XboxButton>(), n.buttons)
+        assertEquals(-1, n.pov)
     }
 }
