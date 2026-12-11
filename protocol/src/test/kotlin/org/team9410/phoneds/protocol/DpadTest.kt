@@ -28,6 +28,18 @@ class DpadTest {
     }
 
     @Test
+    fun hatAxes() {
+        assertEquals(emptySet<DpadDirection>(), Dpad.fromHat(0f, 0f))
+        assertEquals(setOf(Up), Dpad.fromHat(0f, -1f))
+        assertEquals(setOf(Down), Dpad.fromHat(0f, 1f))
+        assertEquals(setOf(Left), Dpad.fromHat(-1f, 0f))
+        assertEquals(setOf(Right, Up), Dpad.fromHat(1f, -1f))
+        assertEquals(45, Dpad.toPov(Dpad.fromHat(1f, -1f)))
+        // Small noise around center is ignored
+        assertEquals(emptySet<DpadDirection>(), Dpad.fromHat(0.3f, -0.3f))
+    }
+
+    @Test
     fun oppositesCancel() {
         assertEquals(-1, Dpad.toPov(setOf(Up, Down)))
         assertEquals(-1, Dpad.toPov(setOf(Left, Right)))

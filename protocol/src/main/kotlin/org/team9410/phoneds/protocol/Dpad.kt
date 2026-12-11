@@ -3,6 +3,14 @@ package org.team9410.phoneds.protocol
 enum class DpadDirection { Up, Right, Down, Left }
 
 object Dpad {
+    // Gamepads report the D-pad as two "hat" axes, each -1, 0 or 1. Up is negative Y.
+    fun fromHat(hatX: Float, hatY: Float): Set<DpadDirection> = buildSet {
+        if (hatX < -0.5f) add(DpadDirection.Left)
+        if (hatX > 0.5f) add(DpadDirection.Right)
+        if (hatY < -0.5f) add(DpadDirection.Up)
+        if (hatY > 0.5f) add(DpadDirection.Down)
+    }
+
     // WPILib POV: -1 when nothing is pressed, else degrees clockwise from up (0, 45, ... 315).
     // Opposite directions held together cancel out.
     fun toPov(pressed: Set<DpadDirection>): Int {
