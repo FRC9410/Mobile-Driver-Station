@@ -51,35 +51,47 @@ fun SafetyPanel(
             content = top,
         )
 
-        ActOnTouchButton(
-            label = if (mode == RobotMode.EStopped) "E-STOPPED\nrestart app to clear" else "STOP",
-            color = DsColors.EStop,
-            filled = true,
-            fontSizeSp = if (mode == RobotMode.EStopped) 18 else 40,
-            onTouch = onEStop,
-            modifier = Modifier.fillMaxWidth().weight(1f),
-        )
+        StopButton(mode, onEStop, Modifier.fillMaxWidth().weight(1f))
 
         Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActOnTouchButton(
-                label = "DISABLE",
-                color = DsColors.Disabled,
-                onTouch = onDisable,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            )
-            HoldToEnableButton(
-                available = mode == RobotMode.Disabled && canEnable,
-                label = when (mode) {
-                    RobotMode.Disabled -> if (canEnable) "ENABLE" else "NO INPUT"
-                    RobotMode.Enabled -> "ENABLED"
-                    RobotMode.EStopped -> "LOCKED"
-                },
-                hint = if (mode == RobotMode.Disabled && canEnable) "hold 1 s" else null,
-                onHoldComplete = onEnableHeld,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            )
+            DisableButton(onDisable, Modifier.weight(1f).fillMaxHeight())
+            EnableButton(mode, canEnable, onEnableHeld, Modifier.weight(1f).fillMaxHeight())
         }
     }
+}
+
+// The pieces below are shared with the controller screen, which lays them out differently
+
+@Composable
+fun StopButton(mode: RobotMode, onEStop: () -> Unit, modifier: Modifier = Modifier) {
+    ActOnTouchButton(
+        label = if (mode == RobotMode.EStopped) "E-STOPPED\nrestart app\nto clear" else "STOP",
+        color = DsColors.EStop,
+        filled = true,
+        fontSizeSp = if (mode == RobotMode.EStopped) 18 else 40,
+        onTouch = onEStop,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun DisableButton(onDisable: () -> Unit, modifier: Modifier = Modifier) {
+    ActOnTouchButton(label = "DISABLE", color = DsColors.Disabled, onTouch = onDisable, modifier = modifier)
+}
+
+@Composable
+fun EnableButton(mode: RobotMode, canEnable: Boolean, onEnableHeld: () -> Unit, modifier: Modifier = Modifier) {
+    HoldToEnableButton(
+        available = mode == RobotMode.Disabled && canEnable,
+        label = when (mode) {
+            RobotMode.Disabled -> if (canEnable) "ENABLE" else "NO INPUT"
+            RobotMode.Enabled -> "ENABLED"
+            RobotMode.EStopped -> "LOCKED"
+        },
+        hint = if (mode == RobotMode.Disabled && canEnable) "hold 1 s" else null,
+        onHoldComplete = onEnableHeld,
+        modifier = modifier,
+    )
 }
 
 // Fires the moment a finger lands, not on release, so stopping is never delayed
@@ -115,7 +127,7 @@ private fun ActOnTouchButton(
             fontWeight = FontWeight.Black,
             fontSize = fontSizeSp.sp,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 3,
         )
     }
 }
