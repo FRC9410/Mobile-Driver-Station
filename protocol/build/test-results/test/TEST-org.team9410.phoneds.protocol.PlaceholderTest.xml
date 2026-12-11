@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="org.team9410.phoneds.protocol.PlaceholderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:10:03.999Z" hostname="Aydens-MacBook-Pro" time="0.006">
-  <properties/>
-  <testcase name="testsRun()" classname="org.team9410.phoneds.protocol.PlaceholderTest" time="0.006"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
