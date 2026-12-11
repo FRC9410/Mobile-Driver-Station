@@ -1,0 +1,44 @@
+package org.team9410.phoneds.protocol
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.time.Instant
+
+class LinkPacketTest {
+    private fun packet(
+        enabled: Boolean = false,
+        eStop: Boolean = false,
+        date: Boolean = false,
+        joystick: JoystickState? = null,
+    ) = LinkPacket.build(3, SafetyCommand(enabled, eStop), joystick, date, Instant.EPOCH, "UTC")
+
+    @Test
+    fun followsTheCommand() {
+        assertFalse(SimStyleDecoder.read(packet(enabled = false).encode()).enabled)
+        assertTrue(SimStyleDecoder.read(packet(enabled = true).encode()).enabled)
+        assertTrue(SimStyleDecoder.read(packet(eStop = true).encode()).eStop)
+    }
+
+    @Test
+    fun eStopNeverSendsEnabled() {
+        val view = SimStyleDecoder.read(packet(enabled = true, eStop = true).encode())
+        assertTrue(view.eStop)
+        assertFalse(view.enabled)
+    }
+
+    @Test
+    fun joystickGoesInSlotZero() {
+        val view = SimStyleDecoder.read(packet(joystick = JoystickState(axes = listOf(0.5f))).encode())
+        assertEquals(0.5f, view.joysticks[0]!!.axes[0], 0.01f)
+        assertNull(view.joysticks[1])
+    }
+
+    @Test
+    fun dateOnlyWhenAsked() {
+        assertEquals(emptyList<Int>(), SimStyleDecoder.read(packet(date = false).encode()).otherTagIds)
+        assertEquals(listOf(0x0f, 0x10), SimStyleDecoder.read(packet(date = true).encode()).otherTagIds)
+    }
+}
