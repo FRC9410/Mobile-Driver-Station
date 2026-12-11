@@ -27,6 +27,9 @@ class RobotAddressTest {
     }
 
     @Test
+    fun systemcoreAddressIsValid() = assertTrue(RobotAddress.isValidIpv4(RobotAddress.SYSTEMCORE))
+
+    @Test
     fun ipv4() {
         assertTrue(RobotAddress.isValidIpv4("10.94.10.2"))
         assertTrue(RobotAddress.isValidIpv4("192.168.1.50"))

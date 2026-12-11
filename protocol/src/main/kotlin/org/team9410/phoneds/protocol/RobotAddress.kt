@@ -4,6 +4,9 @@ object RobotAddress {
     // 10.TE.AM.2 only works while TE fits in one address byte (0-255)
     const val MAX_TEAM = 25599
 
+    // Systemcore's built-in Wi-Fi access point (from WPILib's SystemcoreTesting notes)
+    const val SYSTEMCORE = "172.30.0.1"
+
     fun isValidTeam(team: Int): Boolean = team in 1..MAX_TEAM
 
     // The roboRIO's address on the team radio network, e.g. 9410 -> 10.94.10.2, 254 -> 10.2.54.2
