@@ -59,11 +59,17 @@ Also:
 
 ## Protocol items still to verify
 
-These come from community docs (frcture, ds-rs), not FIRST or NI. They stay open until a packet capture from the official driver station confirms them.
+The layout comes from community docs (frcture, ds-rs) and WPILib's own sim decoder
+(`halsim_ds_socket` in allwpilib v2026.2.1), not from FIRST or NI. Items checked against the sim
+are marked; the rest stay open until a packet capture from the official driver station confirms them.
 
-- [ ] Byte order of the button bytes when a joystick has more than 8 buttons.
-- [ ] How the official driver station sends an empty joystick slot.
-- [ ] Whether the official driver station always sends 6 joystick tags.
-- [ ] Axis scaling from float to byte (plan: `round(v * 127)` for v ≥ 0, `round(v * 128)` for v < 0, clamped to -128..127).
-- [ ] How long the roboRIO waits after the last packet before disabling on its own.
+- [x] Button byte order past 8 buttons: big-endian, button 1 is bit 0 of the last byte (matches the sim).
+- [x] Axis scaling: `round(v * 127)` for v ≥ 0, `round(v * 128)` for v < 0, clamped (inverse of the sim's decoder).
+- [x] Joystick tags have no slot number; the robot fills slots in tag order (sim).
+- [ ] How the official DS sends an empty slot. We send an empty tag (size 1), which the sim reads as "reset this slot".
+- [ ] Whether the official DS always sends 6 joystick tags. We do, so no slot keeps a stale value.
+- [ ] Request byte: the sim only counts the DS as attached if a bit in `0xF0` is set. We send `0x10`; confirm the real value.
+- [ ] Date tag (0x0f) and time zone tag (0x10) layout. The sim ignores both; only a real roboRIO checks them.
+- [ ] Status reply on a real roboRIO: trace byte bits and battery scaling. The sim always reports 12.0 V.
+- [ ] How long a real roboRIO waits after the last packet before disabling. The sim disables after 100 ms.
 - [ ] Whether `comm version` is ever anything other than `0x01` (2027 control system).
