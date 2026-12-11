@@ -37,6 +37,8 @@ class DsConnection(
     context: Context,
     // Read on the send thread every tick
     private val joystick: () -> JoystickState?,
+    // True on the controller screen. Sent in the heartbeat so demo-mode robots only cap touch driving.
+    private val controllerMode: () -> Boolean,
     // Decides enable and e-stop for every packet
     private val safety: SafetyController,
     // Called on the main thread when what we know about the robot changes
@@ -154,7 +156,7 @@ class DsConnection(
                     sequence = sequence.next(),
                     command = command,
                     joystick = joystick(),
-                    heartbeat = if (Heartbeat.SEND) heartbeat.next() else null,
+                    heartbeat = if (Heartbeat.SEND) heartbeat.next(controllerMode()) else null,
                     dateRequested = snapshot.dateRequested,
                     now = Instant.now(),
                     timeZone = timeZone,

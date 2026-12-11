@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 
 class HeartbeatTest {
     // What the robot reads back for each heartbeat
-    private fun Heartbeat.wire(): Byte = Axis.toByte(next().axes.single())
+    private fun Heartbeat.wire(): Byte = Axis.toByte(next(false).axes.single())
 
     @Test
     fun everyPacketChangesTheByte() {
@@ -22,7 +22,7 @@ class HeartbeatTest {
     @Test
     fun wrapsFromMaxToMin() {
         val h = Heartbeat()
-        val values = List(202) { h.next().axes.single() }
+        val values = List(202) { h.next(false).axes.single() }
         assertEquals(-1f, values[0])
         assertEquals(1f, values[200])
         assertEquals(-1f, values[201])
@@ -31,6 +31,17 @@ class HeartbeatTest {
     @Test
     fun staysInRange() {
         val h = Heartbeat()
-        repeat(500) { assert(h.next().axes.single() in -1f..1f) }
+        repeat(500) { assert(h.next(false).axes.single() in -1f..1f) }
+    }
+
+    @Test
+    fun buttonOneSaysControllerMode() {
+        val h = Heartbeat()
+        assertEquals(listOf(true), h.next(true).buttons)
+        assertEquals(listOf(false), h.next(false).buttons)
+        val view = SimStyleDecoder.read(
+            LinkPacket.build(0, SafetyCommand(false, false), null, h.next(true), false, java.time.Instant.EPOCH, "UTC").encode(),
+        )
+        assertEquals(listOf(true), view.joysticks[Heartbeat.SLOT]!!.buttons)
     }
 }
