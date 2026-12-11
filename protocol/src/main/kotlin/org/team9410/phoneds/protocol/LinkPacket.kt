@@ -8,6 +8,8 @@ object LinkPacket {
         sequence: Int,
         command: SafetyCommand,
         joystick: JoystickState?,
+        // Slot 1, for the robot-side demo guard
+        heartbeat: JoystickState,
         dateRequested: Boolean,
         now: Instant,
         timeZone: String,
@@ -16,7 +18,7 @@ object LinkPacket {
         eStop = command.eStop,
         // E-stop always wins, even if a bug ever asked for both
         enabled = command.enabled && !command.eStop,
-        joysticks = listOf(joystick),
+        joysticks = listOf(joystick, heartbeat),
         dateTime = if (dateRequested) now else null,
         timeZone = if (dateRequested) timeZone else null,
     )

@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import org.team9410.phoneds.protocol.DsProtocol
+import org.team9410.phoneds.protocol.Heartbeat
 import org.team9410.phoneds.protocol.JoystickState
 import org.team9410.phoneds.protocol.LinkHealth
 import org.team9410.phoneds.protocol.LinkPacket
@@ -111,6 +112,7 @@ class DsConnection(
     private fun sendLoop() {
         val health = LinkHealth()
         val sequence = SequenceCounter()
+        val heartbeat = Heartbeat()
         val timeZone = TimeZone.getDefault().id
         var lastPosted: LinkSnapshot? = null
         var next = System.nanoTime()
@@ -133,6 +135,7 @@ class DsConnection(
                     sequence = sequence.next(),
                     command = command,
                     joystick = joystick(),
+                    heartbeat = heartbeat.next(),
                     dateRequested = snapshot.dateRequested,
                     now = Instant.now(),
                     timeZone = timeZone,

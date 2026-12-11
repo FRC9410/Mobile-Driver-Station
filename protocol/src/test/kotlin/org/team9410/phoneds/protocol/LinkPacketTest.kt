@@ -13,7 +13,7 @@ class LinkPacketTest {
         eStop: Boolean = false,
         date: Boolean = false,
         joystick: JoystickState? = null,
-    ) = LinkPacket.build(3, SafetyCommand(enabled, eStop), joystick, date, Instant.EPOCH, "UTC")
+    ) = LinkPacket.build(3, SafetyCommand(enabled, eStop), joystick, JoystickState(axes = listOf(0.3f)), date, Instant.EPOCH, "UTC")
 
     @Test
     fun followsTheCommand() {
@@ -33,7 +33,8 @@ class LinkPacketTest {
     fun joystickGoesInSlotZero() {
         val view = SimStyleDecoder.read(packet(joystick = JoystickState(axes = listOf(0.5f))).encode())
         assertEquals(0.5f, view.joysticks[0]!!.axes[0], 0.01f)
-        assertNull(view.joysticks[1])
+        assertEquals(0.3f, view.joysticks[Heartbeat.SLOT]!!.axes[0], 0.01f)
+        assertNull(view.joysticks[2])
     }
 
     @Test
