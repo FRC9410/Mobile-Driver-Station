@@ -1,13 +1,22 @@
 package org.team9410.phoneds
 
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
+import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.team9410.phoneds.ui.ControllerScreen
 import org.team9410.phoneds.ui.DriverStationScreen
+import org.team9410.phoneds.ui.InputMode
+import org.team9410.phoneds.ui.ModeSelectScreen
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,22 +28,62 @@ class MainActivity : ComponentActivity() {
         hideSystemBars()
         setContent {
             DriverStationTheme {
-                DriverStationScreen(
-                    status = app.robot.status,
-                    controller = app.onScreenController,
-                    onEnableHeld = app.robot::onEnableHeld,
-                    onDisable = app.robot::onDisable,
-                    onEStop = app.robot::onEStop,
-                )
+                val robot = app.robot
+                when (app.inputMode) {
+                    null -> ModeSelectScreen(
+                        controllerName = app.gamepad.controllerName,
+                        teamNumber = robot.status.teamNumber,
+                        onSelect = app::selectMode,
+                        onPairBluetooth = ::openBluetoothSettings,
+                    )
+                    InputMode.Controller -> ControllerScreen(
+                        status = robot.status,
+                        controllerName = app.gamepad.controllerName,
+                        input = app.gamepad.input,
+                        onEnableHeld = robot::onEnableHeld,
+                        onDisable = robot::onDisable,
+                        onEStop = robot::onEStop,
+                        onMenu = app::openMenu,
+                    )
+                    InputMode.Touch -> DriverStationScreen(
+                        status = robot.status,
+                        controller = app.onScreenController,
+                        onEnableHeld = robot::onEnableHeld,
+                        onDisable = robot::onDisable,
+                        onEStop = robot::onEStop,
+                        onMenu = app::openMenu,
+                    )
+                }
             }
         }
     }
+
+    // Gamepad sticks, triggers and D-pad hats
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        app.gamepad.onMotion(event) || super.dispatchGenericMotionEvent(event)
+
+    // Gamepad buttons. Every gamepad key is swallowed so none of them can leave the app.
+    // Done here, not in onKeyDown, so D-pad keys reach us before Compose uses them to move focus.
+    // Lint mistakes this for androidx's restricted override; Activity.dispatchKeyEvent is public.
+    @SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        app.gamepad.onKey(event) || super.dispatchKeyEvent(event)
 
     // Leaving the screen always disables and lets go of every control
     override fun onStop() {
         super.onStop()
         app.robot.onDisable()
         app.onScreenController.reset()
+        app.gamepad.reset()
+    }
+
+    // Pairing happens in Android's own Bluetooth settings. A paired controller then shows up like a plugged-in one.
+    private fun openBluetoothSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            // No Bluetooth settings screen on this device
+        }
     }
 
     // Full screen so a stray swipe is less likely to pull up the system bars

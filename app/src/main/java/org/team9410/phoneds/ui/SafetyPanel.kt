@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,27 +28,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.team9410.phoneds.protocol.XboxButton
-import org.team9410.phoneds.ui.controls.GamepadButton
 import org.team9410.phoneds.ui.controls.HoldToEnableButton
 import org.team9410.phoneds.ui.theme.DsColors
 
-// Center column: BACK / START on top, the big STOP, then DISABLE / ENABLE at the bottom
+// Center column: a top row (BACK / START, or the controller name), the big STOP, then DISABLE / ENABLE.
+// canEnable is false when the input isn't ready, e.g. controller mode with no controller.
 @Composable
 fun SafetyPanel(
     mode: RobotMode,
+    canEnable: Boolean,
     onEnableHeld: () -> Unit,
     onDisable: () -> Unit,
     onEStop: () -> Unit,
-    onButton: (XboxButton, Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    top: @Composable RowScope.() -> Unit,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val pill = RoundedCornerShape(17.dp)
-            GamepadButton("BACK", { onButton(XboxButton.Back, it) }, Modifier.weight(1f).fillMaxHeight(), shape = pill)
-            GamepadButton("START", { onButton(XboxButton.Start, it) }, Modifier.weight(1f).fillMaxHeight(), shape = pill)
-        }
+        Row(
+            Modifier.fillMaxWidth().height(34.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = top,
+        )
 
         ActOnTouchButton(
             label = if (mode == RobotMode.EStopped) "E-STOPPED\nrestart app to clear" else "STOP",
@@ -66,13 +68,13 @@ fun SafetyPanel(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             HoldToEnableButton(
-                available = mode == RobotMode.Disabled,
+                available = mode == RobotMode.Disabled && canEnable,
                 label = when (mode) {
-                    RobotMode.Disabled -> "ENABLE"
+                    RobotMode.Disabled -> if (canEnable) "ENABLE" else "NO INPUT"
                     RobotMode.Enabled -> "ENABLED"
                     RobotMode.EStopped -> "LOCKED"
                 },
-                hint = if (mode == RobotMode.Disabled) "hold 1 s" else null,
+                hint = if (mode == RobotMode.Disabled && canEnable) "hold 1 s" else null,
                 onHoldComplete = onEnableHeld,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )

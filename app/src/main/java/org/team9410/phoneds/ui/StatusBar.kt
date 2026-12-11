@@ -1,6 +1,7 @@
 package org.team9410.phoneds.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -22,7 +24,7 @@ import org.team9410.phoneds.ui.theme.DsColors
 import java.util.Locale
 
 @Composable
-fun StatusBar(status: RobotStatus, modifier: Modifier = Modifier) {
+fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modifier) {
     // A Box, not a Row, so the state label sits in the true center no matter how wide the sides are
     Box(modifier.background(DsColors.Bar).padding(horizontal = 12.dp)) {
         Row(
@@ -30,6 +32,18 @@ fun StatusBar(status: RobotStatus, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // Going back to the menu always disables first
+            Text(
+                "MENU",
+                color = DsColors.Text,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(DsColors.ControlFill)
+                    .clickable(onClick = onMenu)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            )
             StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
             StatusLight(status.codeRunning, "Code")
             Text(
