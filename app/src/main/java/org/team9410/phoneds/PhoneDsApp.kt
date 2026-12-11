@@ -64,13 +64,37 @@ class PhoneDsApp : Application() {
         null -> null
     }
 
-    // Runs while the app is on screen
-    fun startLink() {
+    // The link runs while at least one app screen is visible. Counting matters: Android can start a
+    // new screen before stopping the old one, and stopping the link then would leave the app on screen
+    // sending nothing.
+    private var visibleScreens = 0
+
+    fun onScreenStarted() {
+        visibleScreens++
+        if (visibleScreens == 1) startLink()
+    }
+
+    // The last visible screen leaving always disables, stops the link and lets go of every control
+    fun onScreenStopped() {
+        visibleScreens = maxOf(0, visibleScreens - 1)
+        if (visibleScreens > 0) return
+        robot.safety.uiStopped(System.nanoTime())
+        stopLink()
+        onScreenController.reset()
+        gamepad.reset()
+    }
+
+    // After the local network permission is granted, reopen the sockets
+    fun restartLink() {
+        if (linkRunning) connection.start(settings.robotAddress)
+    }
+
+    private fun startLink() {
         linkRunning = true
         connection.start(settings.robotAddress)
     }
 
-    fun stopLink() {
+    private fun stopLink() {
         linkRunning = false
         connection.stop()
     }

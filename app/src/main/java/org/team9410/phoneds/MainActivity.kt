@@ -34,8 +34,8 @@ class MainActivity : ComponentActivity() {
 
     // Android 17 asks the user before an app can reach devices on the local network (the robot).
     // The link starts either way; without the permission nothing gets through.
-    private val askLocalNetwork = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (isStarted) app.startLink()
+    private val askLocalNetwork = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) app.restartLink()
     }
     private var isStarted = false
 
@@ -52,12 +52,11 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         isStarted = true
         Choreographer.getInstance().postFrameCallback(heartbeat)
+        app.onScreenStarted()
         if (Build.VERSION.SDK_INT >= 37 &&
             checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED
         ) {
             askLocalNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
-        } else {
-            app.startLink()
         }
     }
 
@@ -132,15 +131,12 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
-    // Leaving the screen always disables and lets go of every control
+    // When the last app screen leaves, the app disables and lets go of every control
     override fun onStop() {
         super.onStop()
         isStarted = false
         Choreographer.getInstance().removeFrameCallback(heartbeat)
-        app.robot.safety.uiStopped(System.nanoTime())
-        app.stopLink()
-        app.onScreenController.reset()
-        app.gamepad.reset()
+        app.onScreenStopped()
     }
 
     // Pairing happens in Android's own Bluetooth settings. A paired controller then shows up like a plugged-in one.
