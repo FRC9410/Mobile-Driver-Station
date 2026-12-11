@@ -21,6 +21,14 @@ class ComboHold(private val holdNanos: Long) {
         return false
     }
 
+    // Time left until the combo fires, or null if it isn't being held or already fired.
+    // Use it to schedule the next update() so the hold is never checked late.
+    fun remainingNanos(nowNanos: Long): Long? {
+        val since = heldSince ?: return null
+        if (fired) return null
+        return (holdNanos - (nowNanos - since)).coerceAtLeast(0)
+    }
+
     companion object {
         // Controller e-stop hold time. Long enough to ignore a brush of both buttons, well under the 0.5 s stop-path limit.
         const val ESTOP_HOLD_NANOS = 300_000_000L

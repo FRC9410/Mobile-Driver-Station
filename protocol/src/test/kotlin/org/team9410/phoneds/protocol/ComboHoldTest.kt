@@ -1,5 +1,6 @@
 package org.team9410.phoneds.protocol
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -47,6 +48,20 @@ class ComboHoldTest {
         combo.update(false, 350 * ms)
         combo.update(true, 400 * ms)
         assertTrue(combo.update(true, 700 * ms))
+    }
+
+    @Test
+    fun remainingTime() {
+        val combo = ComboHold(hold)
+        assertEquals(null, combo.remainingNanos(0))
+        combo.update(true, 0)
+        assertEquals(300 * ms, combo.remainingNanos(0))
+        assertEquals(100 * ms, combo.remainingNanos(200 * ms))
+        assertEquals(0L, combo.remainingNanos(400 * ms))
+        combo.update(true, 400 * ms)
+        assertEquals(null, combo.remainingNanos(400 * ms))
+        combo.update(false, 450 * ms)
+        assertEquals(null, combo.remainingNanos(450 * ms))
     }
 
     @Test
