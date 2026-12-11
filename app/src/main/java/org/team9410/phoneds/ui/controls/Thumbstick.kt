@@ -11,15 +11,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
 import org.team9410.phoneds.protocol.StickMath
 import org.team9410.phoneds.protocol.StickPosition
-import org.team9410.phoneds.ui.theme.DsColors
-
-private const val KNOB_FRACTION = 0.38f
 
 // On-screen thumbstick. The value is the finger's offset from where it first touched,
 // so the driver doesn't have to land exactly on the center. Lifting or losing the finger snaps it to 0.
@@ -56,18 +50,6 @@ fun Thumbstick(onChange: (StickPosition) -> Unit, modifier: Modifier = Modifier)
                     }
                 }
             }
-            .drawBehind {
-                val baseRadius = size.minDimension / 2f
-                val knobRadius = baseRadius * KNOB_FRACTION
-                val travel = baseRadius - knobRadius
-                val stroke = 2.dp.toPx()
-                drawCircle(DsColors.ControlFill, baseRadius)
-                drawCircle(DsColors.ControlOutline, baseRadius - stroke / 2, style = Stroke(stroke))
-                drawCircle(
-                    color = if (position == StickPosition.Center) DsColors.Knob else DsColors.KnobActive,
-                    radius = knobRadius,
-                    center = center + Offset(position.x * travel, position.y * travel),
-                )
-            },
+            .drawBehind { drawStick(position) },
     )
 }
