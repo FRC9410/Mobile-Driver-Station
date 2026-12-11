@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -46,12 +45,19 @@ fun GamepadButton(
             .border(2.dp, if (pressed) labelColor else DsColors.ControlOutline, shape)
             .pointerInput(Unit) {
                 awaitEachGesture {
-                    awaitFirstDown().consume()
+                    val down = awaitFirstDown()
+                    down.consume()
                     pressed = true
                     currentOnPressedChange(true)
                     haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                     try {
-                        waitForUpOrCancellation()
+                        // Held until that finger lifts, even if it slides off the button,
+                        // like a real trigger. (waitForUpOrCancellation would let go at the edge.)
+                        while (true) {
+                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                            if (change == null || !change.pressed) break
+                            change.consume()
+                        }
                     } finally {
                         pressed = false
                         currentOnPressedChange(false)
