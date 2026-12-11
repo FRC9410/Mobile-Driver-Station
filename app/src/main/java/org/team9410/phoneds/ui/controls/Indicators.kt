@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.hypot
 import org.team9410.phoneds.protocol.StickPosition
 import org.team9410.phoneds.ui.theme.DsColors
 
@@ -34,10 +35,13 @@ fun DrawScope.drawStick(position: StickPosition) {
     val stroke = 2.dp.toPx()
     drawCircle(DsColors.ControlFill, baseRadius)
     drawCircle(DsColors.ControlOutline, baseRadius - stroke / 2, style = Stroke(stroke))
+    // Stick values can reach the corners of a square; keep the knob inside the round base
+    val length = hypot(position.x, position.y)
+    val scale = if (length > 1f) travel / length else travel
     drawCircle(
         color = if (position == StickPosition.Center) DsColors.Knob else DsColors.KnobActive,
         radius = knobRadius,
-        center = center + Offset(position.x * travel, position.y * travel),
+        center = center + Offset(position.x * scale, position.y * scale),
     )
 }
 

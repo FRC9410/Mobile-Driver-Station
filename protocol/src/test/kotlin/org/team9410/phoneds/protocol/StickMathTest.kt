@@ -32,8 +32,38 @@ class StickMathTest {
     @Test
     fun outsideCircleClampsAndKeepsDirection() {
         assertPos(1f, 0f, StickMath.toPosition(300f, 0f, r))
-        val d = 1f / sqrt(2f)
-        assertPos(d, -d, StickMath.toPosition(500f, -500f, r))
+        assertPos(1f, -1f, StickMath.toPosition(500f, -500f, r))
+    }
+
+    @Test
+    fun fullDiagonalReachesTheCorner() {
+        val d = 100f / sqrt(2f)
+        assertPos(1f, -1f, StickMath.toPosition(d, -d, r))
+        assertPos(-1f, 1f, StickMath.toPosition(-d, d, r))
+    }
+
+    @Test
+    fun halfDiagonalIsHalfOnEachAxis() {
+        val d = 50f / sqrt(2f)
+        assertPos(0.5f, 0.5f, StickMath.toPosition(d, d, r))
+    }
+
+    @Test
+    fun keepsDirectionBetweenAxes() {
+        // Full push at a shallow angle: x is full, y keeps the same ratio
+        val p = StickMath.toPosition(100f * 0.9578f, 100f * 0.2873f, r)
+        assertEquals(1f, p.x, 1e-3f)
+        assertEquals(0.2873f / 0.9578f, p.y, 1e-3f)
+    }
+
+    @Test
+    fun neverLeavesTheSquare() {
+        for (deg in 0 until 360 step 5) {
+            val a = Math.toRadians(deg.toDouble())
+            val p = StickMath.toPosition((200 * kotlin.math.cos(a)).toFloat(), (200 * kotlin.math.sin(a)).toFloat(), r)
+            assert(p.x in -1f..1f && p.y in -1f..1f) { "deg=$deg $p" }
+            assertEquals(1f, maxOf(kotlin.math.abs(p.x), kotlin.math.abs(p.y)), 1e-4f, "deg=$deg")
+        }
     }
 
     @Test
