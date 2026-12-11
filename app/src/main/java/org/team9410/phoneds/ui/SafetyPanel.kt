@@ -32,7 +32,7 @@ import org.team9410.phoneds.ui.controls.GamepadButton
 import org.team9410.phoneds.ui.controls.HoldToEnableButton
 import org.team9410.phoneds.ui.theme.DsColors
 
-// Center column: ENABLE / DISABLE, the big STOP, and the small Back / Start buttons
+// Center column: BACK / START on top, the big STOP, then DISABLE / ENABLE at the bottom
 @Composable
 fun SafetyPanel(
     mode: RobotMode,
@@ -43,23 +43,10 @@ fun SafetyPanel(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActOnTouchButton(
-                label = "DISABLE",
-                color = DsColors.Disabled,
-                onTouch = onDisable,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            )
-            HoldToEnableButton(
-                available = mode == RobotMode.Disabled,
-                label = when (mode) {
-                    RobotMode.Disabled -> "HOLD TO ENABLE"
-                    RobotMode.Enabled -> "ENABLED"
-                    RobotMode.EStopped -> "LOCKED"
-                },
-                onHoldComplete = onEnableHeld,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            )
+        Row(Modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val pill = RoundedCornerShape(17.dp)
+            GamepadButton("BACK", { onButton(XboxButton.Back, it) }, Modifier.weight(1f).fillMaxHeight(), shape = pill)
+            GamepadButton("START", { onButton(XboxButton.Start, it) }, Modifier.weight(1f).fillMaxHeight(), shape = pill)
         }
 
         ActOnTouchButton(
@@ -71,10 +58,24 @@ fun SafetyPanel(
             modifier = Modifier.fillMaxWidth().weight(1f),
         )
 
-        Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val pill = RoundedCornerShape(18.dp)
-            GamepadButton("BACK", { onButton(XboxButton.Back, it) }, Modifier.weight(1f).fillMaxHeight(), shape = pill)
-            GamepadButton("START", { onButton(XboxButton.Start, it) }, Modifier.weight(1f).fillMaxHeight(), shape = pill)
+        Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ActOnTouchButton(
+                label = "DISABLE",
+                color = DsColors.Disabled,
+                onTouch = onDisable,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+            HoldToEnableButton(
+                available = mode == RobotMode.Disabled,
+                label = when (mode) {
+                    RobotMode.Disabled -> "ENABLE"
+                    RobotMode.Enabled -> "ENABLED"
+                    RobotMode.EStopped -> "LOCKED"
+                },
+                hint = if (mode == RobotMode.Disabled) "hold 1 s" else null,
+                onHoldComplete = onEnableHeld,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
         }
     }
 }
@@ -112,6 +113,7 @@ private fun ActOnTouchButton(
             fontWeight = FontWeight.Black,
             fontSize = fontSizeSp.sp,
             textAlign = TextAlign.Center,
+            maxLines = 2,
         )
     }
 }

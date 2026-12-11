@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.team9410.phoneds.ui.theme.DsColors
 
@@ -36,6 +38,7 @@ const val ENABLE_HOLD_NANOS = 1_000_000_000L
 fun HoldToEnableButton(
     available: Boolean,
     label: String,
+    hint: String?,
     onHoldComplete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -81,10 +84,17 @@ fun HoldToEnableButton(
                 .fillMaxWidth(progress)
                 .background(DsColors.Enabled.copy(alpha = 0.45f)),
         )
-        Text(
-            label,
-            color = if (available) DsColors.Text else DsColors.TextDim,
-            fontWeight = FontWeight.Bold,
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                label,
+                color = if (available) DsColors.Text else DsColors.TextDim,
+                fontWeight = FontWeight.Black,
+                fontSize = 16.sp,
+                maxLines = 1,
+            )
+            if (hint != null) {
+                Text(hint, color = DsColors.TextDim, fontSize = 11.sp, maxLines = 1)
+            }
+        }
     }
 }
