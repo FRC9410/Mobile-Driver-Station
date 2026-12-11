@@ -147,7 +147,7 @@ class DsConnection(
                     sequence = sequence.next(),
                     command = command,
                     joystick = joystick(),
-                    heartbeat = heartbeat.next(),
+                    heartbeat = if (Heartbeat.SEND) heartbeat.next() else null,
                     dateRequested = snapshot.dateRequested,
                     now = Instant.now(),
                     timeZone = timeZone,

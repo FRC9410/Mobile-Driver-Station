@@ -8,8 +8,8 @@ object LinkPacket {
         sequence: Int,
         command: SafetyCommand,
         joystick: JoystickState?,
-        // Slot 1, for the robot-side demo guard
-        heartbeat: JoystickState,
+        // Slot 1, for the robot-side demo guard. null sends an empty slot.
+        heartbeat: JoystickState?,
         dateRequested: Boolean,
         now: Instant,
         timeZone: String,
