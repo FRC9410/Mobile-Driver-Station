@@ -22,7 +22,7 @@ enum class AccentColor(val label: String, val color: Color) {
 object DsColors {
     // Brand accent, gold by default. It's Compose state, so every screen updates when Settings changes it.
     var Accent by mutableStateOf(AccentColor.PowerhouseGold.color)
-    val Background = Color(0xFF0D0E10)
+    val Background = Color(0xFF000000)
     val Bar = Color(0xFF181B1F)
     val ControlFill = Color(0xFF1E2227)
     val ControlPressed = Color(0xFF353B43)
