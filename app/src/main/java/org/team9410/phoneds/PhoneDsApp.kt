@@ -13,14 +13,11 @@ import org.team9410.phoneds.settings.SettingsStore
 import org.team9410.phoneds.settings.TeamSettings
 import org.team9410.phoneds.ui.InputMode
 import org.team9410.phoneds.ui.OnScreenController
-import org.team9410.phoneds.ui.RobotMode
-import org.team9410.phoneds.ui.UiPreviewController
 import org.team9410.phoneds.ui.theme.DsColors
 
 // Lives as long as the app process, so state like e-stop survives the activity being recreated.
-// The safety controller will live here too.
 class PhoneDsApp : Application() {
-    val robot = UiPreviewController()
+    val robot = RobotController()
     val onScreenController = OnScreenController()
     lateinit var gamepad: GamepadInput
         private set
@@ -54,7 +51,7 @@ class PhoneDsApp : Application() {
         connection = DsConnection(
             this,
             joystick = ::currentJoystick,
-            eStop = { robot.status.mode == RobotMode.EStopped },
+            safety = robot.safety,
             onStatus = { link = it },
         )
     }

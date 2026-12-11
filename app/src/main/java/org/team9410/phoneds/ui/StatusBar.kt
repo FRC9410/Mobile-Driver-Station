@@ -71,15 +71,19 @@ fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                "UI PREVIEW",
-                color = DsColors.Warning,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .background(DsColors.Warning.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 6.dp, vertical = 2.dp),
-            )
+            // Why it disabled on its own, or why ENABLE won't work
+            status.note?.let { note ->
+                Text(
+                    note.uppercase(),
+                    color = DsColors.Warning,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .background(DsColors.Warning.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val team = LocalTeamSettings.current
                 if (team.isPowerhouse) {

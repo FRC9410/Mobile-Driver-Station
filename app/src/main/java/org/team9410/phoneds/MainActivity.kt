@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Choreographer
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -26,7 +27,7 @@ import org.team9410.phoneds.ui.InputMode
 import org.team9410.phoneds.ui.ModeSelectScreen
 import org.team9410.phoneds.ui.SettingsScreen
 import org.team9410.phoneds.ui.theme.DriverStationTheme
-import org.team9410.phoneds.ui.withLink
+import org.team9410.phoneds.ui.robotStatus
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as PhoneDsApp
@@ -38,9 +39,19 @@ class MainActivity : ComponentActivity() {
     }
     private var isStarted = false
 
+    // Tells the SafetyController the UI is alive every frame. If the UI freezes, the robot disables.
+    private val heartbeat = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!isStarted) return
+            app.robot.safety.uiHeartbeat(System.nanoTime())
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         isStarted = true
+        Choreographer.getInstance().postFrameCallback(heartbeat)
         if (Build.VERSION.SDK_INT >= 37 &&
             checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -74,7 +85,7 @@ class MainActivity : ComponentActivity() {
                             onSettings = app::openSettings,
                         )
                         app.inputMode == InputMode.Controller -> ControllerScreen(
-                            status = robot.status.withLink(app.link),
+                            status = robotStatus(robot.safetyStatus, app.link),
                             controllerName = app.gamepad.controllerName,
                             input = app.gamepad.input,
                             onEnableHeld = robot::onEnableHeld,
@@ -84,7 +95,7 @@ class MainActivity : ComponentActivity() {
                             onMenu = app::openMenu,
                         )
                         else -> DriverStationScreen(
-                            status = robot.status.withLink(app.link),
+                            status = robotStatus(robot.safetyStatus, app.link),
                             controller = app.onScreenController,
                             onEnableHeld = robot::onEnableHeld,
                             onClearEStop = robot::onClearEStop,
@@ -125,7 +136,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         isStarted = false
-        app.robot.onDisable()
+        Choreographer.getInstance().removeFrameCallback(heartbeat)
+        app.robot.safety.uiStopped(System.nanoTime())
         app.stopLink()
         app.onScreenController.reset()
         app.gamepad.reset()

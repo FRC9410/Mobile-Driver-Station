@@ -34,7 +34,7 @@ import org.team9410.phoneds.ui.controls.HoldButton
 import org.team9410.phoneds.ui.theme.DsColors
 
 // Center column: a top row (BACK / START, or the controller name), the big STOP, then DISABLE / ENABLE.
-// canEnable is false when the input isn't ready, e.g. controller mode with no controller.
+// canEnable is false when ENABLE would be refused: no robot, no code, or no controller in controller mode.
 @Composable
 fun SafetyPanel(
     mode: RobotMode,
@@ -106,8 +106,8 @@ fun EnableButton(
             available = mode == RobotMode.Disabled && canEnable,
             label = when {
                 mode == RobotMode.Enabled -> "ENABLED"
-                canEnable -> "ENABLE"
-                else -> "NO INPUT"
+                // Greyed out; the status bar says why
+                else -> "ENABLE"
             },
             hint = if (mode == RobotMode.Disabled && canEnable) "hold 1 s" else null,
             holdNanos = ENABLE_HOLD_NANOS,

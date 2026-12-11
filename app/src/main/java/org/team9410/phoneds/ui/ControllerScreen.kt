@@ -70,7 +70,7 @@ fun ControllerScreen(
             }
 
             Column(Modifier.width(safetyWidth).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Gap)) {
-                EnableButton(status.mode, controllerName != null, onEnableHeld, onClearEStop, Modifier.fillMaxWidth().weight(1f))
+                EnableButton(status.mode, controllerName != null && status.canEnable, onEnableHeld, onClearEStop, Modifier.fillMaxWidth().weight(1f))
                 DisableButton(onDisable, Modifier.fillMaxWidth().weight(1f))
             }
 

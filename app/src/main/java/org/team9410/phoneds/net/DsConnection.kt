@@ -8,11 +8,12 @@ import android.net.NetworkRequest
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import org.team9410.phoneds.protocol.DisabledLink
 import org.team9410.phoneds.protocol.DsProtocol
 import org.team9410.phoneds.protocol.JoystickState
 import org.team9410.phoneds.protocol.LinkHealth
+import org.team9410.phoneds.protocol.LinkPacket
 import org.team9410.phoneds.protocol.LinkSnapshot
+import org.team9410.phoneds.protocol.SafetyController
 import org.team9410.phoneds.protocol.SequenceCounter
 import org.team9410.phoneds.protocol.StatusPacket
 import java.io.IOException
@@ -32,7 +33,8 @@ class DsConnection(
     context: Context,
     // Read on the send thread every tick
     private val joystick: () -> JoystickState?,
-    private val eStop: () -> Boolean,
+    // Decides enable and e-stop for every packet
+    private val safety: SafetyController,
     // Called on the main thread when what we know about the robot changes
     private val onStatus: (LinkSnapshot) -> Unit,
 ) {
@@ -90,6 +92,7 @@ class DsConnection(
     fun stop() {
         if (!running) return
         running = false
+        safety.linkStopped(System.nanoTime())
         try {
             connectivity.unregisterNetworkCallback(wifiCallback)
         } catch (_: IllegalArgumentException) {
@@ -120,13 +123,15 @@ class DsConnection(
             val now = System.nanoTime()
             lastReply.getAndSet(null)?.let { (packet, at) -> health.onReply(packet, at) }
             val snapshot = health.snapshot(now)
+            // Ticks even with no socket, so the watchdogs keep running
+            val command = safety.tick(now, snapshot)
 
             val target = address
             val s = socket.get()
             if (target != null && s != null) {
-                val bytes = DisabledLink.packet(
+                val bytes = LinkPacket.build(
                     sequence = sequence.next(),
-                    eStop = eStop(),
+                    command = command,
                     joystick = joystick(),
                     dateRequested = snapshot.dateRequested,
                     now = Instant.now(),

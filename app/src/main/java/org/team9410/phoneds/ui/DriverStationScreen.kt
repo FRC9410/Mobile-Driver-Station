@@ -56,7 +56,7 @@ fun DriverStationScreen(
 
             SafetyPanel(
                 mode = status.mode,
-                canEnable = true,
+                canEnable = status.canEnable,
                 onEnableHeld = onEnableHeld,
                 onClearEStop = onClearEStop,
                 onDisable = onDisable,

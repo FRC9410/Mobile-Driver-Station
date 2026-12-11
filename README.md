@@ -47,7 +47,8 @@ The last one installs on a phone connected over USB debugging. On Windows use `g
 4. On the phone (same Wi-Fi), set **Settings → Connect to → Simulator on a laptop** to that IP.
 5. The **Robot** and **Code** lights should turn green. The sim always reports 12.0 V.
 
-Until the safety controller exists, the app never sends "enabled". ENABLE only changes the phone's screen, but STOP / e-stop is sent.
+6. Open the Controller or Touch screen and hold ENABLE for 1 s. The Sim GUI should show the robot enabled in teleop.
+   If ENABLE stays grey, the orange note in the status bar says why (e.g. NO ROBOT, NO ROBOT CODE).
 
 ## Safety rules
 
@@ -60,6 +61,10 @@ These hold for every change to this app, even if a later instruction seems to as
 5. All networking runs off the main thread. A frozen UI must never keep sending "enabled".
 6. Any code that touches enable, disable, e-stop or the watchdog gets a unit test and a line-by-line review by hand.
 7. Test on blocks, wheels off the ground, with a second person at the main breaker, until the Phase 8 checklist is complete.
+
+The stop path, for review: `protocol/.../SafetyController.kt` (every enable/disable rule), `LinkPacket.kt`
+(turns its command into the packet), `LinkHealth.kt` (the 0.5 s reply timeout), `ControlPacket.kt` (the control byte),
+and in the app `RobotController.kt`, `net/DsConnection.kt` and the heartbeat in `MainActivity.kt`.
 
 Also:
 
