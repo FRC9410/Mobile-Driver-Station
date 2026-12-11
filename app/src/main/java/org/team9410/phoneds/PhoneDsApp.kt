@@ -10,6 +10,7 @@ import org.team9410.phoneds.settings.TeamSettings
 import org.team9410.phoneds.ui.InputMode
 import org.team9410.phoneds.ui.OnScreenController
 import org.team9410.phoneds.ui.UiPreviewController
+import org.team9410.phoneds.ui.theme.DsColors
 
 // Lives as long as the app process, so state like e-stop survives the activity being recreated.
 // The real connection and safety controller will live here too.
@@ -35,6 +36,7 @@ class PhoneDsApp : Application() {
         super.onCreate()
         settingsStore = SettingsStore(this)
         settings = settingsStore.load()
+        DsColors.Accent = settings.accent.color
         // A controller unplugging, dying or leaving Bluetooth range always disables.
         // Holding BACK + START on any controller e-stops, in either mode.
         gamepad = GamepadInput(this, onControllerLost = robot::onInputLost, onEStopCombo = robot::onEStop)
@@ -57,6 +59,7 @@ class PhoneDsApp : Application() {
     fun saveSettings(new: TeamSettings) {
         settingsStore.save(new)
         settings = new
+        DsColors.Accent = new.accent.color
         showSettings = false
     }
 

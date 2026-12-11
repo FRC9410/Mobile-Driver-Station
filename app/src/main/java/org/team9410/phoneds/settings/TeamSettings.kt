@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.content.edit
 import org.team9410.phoneds.protocol.RobotAddress
+import org.team9410.phoneds.ui.theme.AccentColor
 
 const val POWERHOUSE_TEAM = 9410
 const val DEFAULT_TEAM = POWERHOUSE_TEAM
@@ -12,6 +13,7 @@ const val DEFAULT_TEAM = POWERHOUSE_TEAM
 data class TeamSettings(
     val teamNumber: Int = DEFAULT_TEAM,
     val customAddress: String? = null,
+    val accent: AccentColor = AccentColor.PowerhouseGold,
 ) {
     val robotAddress: String get() = customAddress ?: RobotAddress.forTeam(teamNumber)
 
@@ -30,17 +32,21 @@ class SettingsStore(context: Context) {
     fun load(): TeamSettings = TeamSettings(
         teamNumber = prefs.getInt(KEY_TEAM, DEFAULT_TEAM).takeIf(RobotAddress::isValidTeam) ?: DEFAULT_TEAM,
         customAddress = prefs.getString(KEY_ADDRESS, null)?.takeIf(RobotAddress::isValidIpv4),
+        accent = AccentColor.entries.firstOrNull { it.name == prefs.getString(KEY_ACCENT, null) }
+            ?: AccentColor.PowerhouseGold,
     )
 
     fun save(settings: TeamSettings) {
         prefs.edit {
             putInt(KEY_TEAM, settings.teamNumber)
             if (settings.customAddress == null) remove(KEY_ADDRESS) else putString(KEY_ADDRESS, settings.customAddress)
+            putString(KEY_ACCENT, settings.accent.name)
         }
     }
 
     private companion object {
         const val KEY_TEAM = "team_number"
         const val KEY_ADDRESS = "custom_address"
+        const val KEY_ACCENT = "accent_color"
     }
 }

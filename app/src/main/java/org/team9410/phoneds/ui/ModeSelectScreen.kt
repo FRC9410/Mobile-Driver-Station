@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,15 +70,20 @@ fun ModeSelectScreen(
                 Text("$teamNumber", color = DsColors.Text, fontWeight = FontWeight.Black, fontSize = 96.sp)
             }
             Spacer(Modifier.height(12.dp))
-            Text("DRIVER STATION", color = DsColors.Gold, fontWeight = FontWeight.Black, fontSize = 18.sp, letterSpacing = 4.sp)
+            Text("DRIVER STATION", color = DsColors.Accent, fontWeight = FontWeight.Black, fontSize = 18.sp, letterSpacing = 4.sp)
         }
 
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-            Text("How do you want to drive?", color = DsColors.TextDim)
+            Text(
+                "How do you want to drive?",
+                color = DsColors.TextDim,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(10.dp))
             ModeCard(
                 title = "Controller",
-                description = "USB-C or Bluetooth: Xbox, PlayStation, Backbone",
+                description = "USB-C or Bluetooth: Xbox, PlayStation",
                 statusText = controllerName ?: "No controller connected",
                 statusColor = if (controllerName != null) DsColors.Enabled else DsColors.TextDim,
                 onClick = { onSelect(InputMode.Controller) },
@@ -123,7 +129,7 @@ private fun ModeCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Gold edge, like the logo's lightning bolt
-        Box(Modifier.width(6.dp).fillMaxHeight().background(DsColors.Gold))
+        Box(Modifier.width(6.dp).fillMaxHeight().background(DsColors.Accent))
         Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(title, color = DsColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Black)
             Text(description, color = DsColors.TextDim, fontSize = 13.sp)
@@ -140,7 +146,7 @@ private fun ModeCard(
                 action()
             }
         }
-        Text("›", color = DsColors.Gold, fontSize = 32.sp, modifier = Modifier.padding(end = 16.dp))
+        Text("›", color = DsColors.Accent, fontSize = 32.sp, modifier = Modifier.padding(end = 16.dp))
     }
 }
 
@@ -149,13 +155,13 @@ private fun PillButton(text: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Text(
         text,
-        color = DsColors.Gold,
+        color = DsColors.Accent,
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
         maxLines = 1,
         modifier = Modifier
             .clip(shape)
-            .border(1.5.dp, DsColors.Gold, shape)
+            .border(1.5.dp, DsColors.Accent, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     )
@@ -169,20 +175,20 @@ private fun SettingsButton(teamNumber: Int, robotAddress: String, onClick: () ->
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(DsColors.Gold.copy(alpha = 0.10f))
-            .border(2.dp, DsColors.Gold, shape)
+            .background(DsColors.Accent.copy(alpha = 0.10f))
+            .border(2.dp, DsColors.Accent, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // \uFE0E keeps the gear a plain symbol, not an emoji
-        Text("⚙\uFE0E", color = DsColors.Gold, fontSize = 26.sp)
+        Text("⚙\uFE0E", color = DsColors.Accent, fontSize = 26.sp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("Settings", color = DsColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Black)
-            Text("Team $teamNumber · robot at $robotAddress", color = DsColors.TextDim, fontSize = 13.sp, maxLines = 1)
+            Text("Team $teamNumber · $robotAddress", color = DsColors.TextDim, fontSize = 13.sp, maxLines = 1)
         }
-        Text("›", color = DsColors.Gold, fontSize = 28.sp)
+        Text("›", color = DsColors.Accent, fontSize = 28.sp)
     }
 }
 

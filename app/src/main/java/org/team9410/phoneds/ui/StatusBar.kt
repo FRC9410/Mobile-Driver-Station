@@ -90,7 +90,7 @@ fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modi
                     )
                     Spacer(Modifier.width(6.dp))
                 }
-                Text("${team.teamNumber}", color = DsColors.Gold, fontWeight = FontWeight.Black)
+                Text("${team.teamNumber}", color = DsColors.Accent, fontWeight = FontWeight.Black)
             }
         }
     }
