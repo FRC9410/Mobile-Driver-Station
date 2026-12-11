@@ -24,6 +24,7 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.Socket
 import java.net.SocketTimeoutException
 import java.time.Instant
 import java.util.TimeZone
@@ -59,6 +60,8 @@ class DsConnection(
     private val socket = AtomicReference<DatagramSocket?>(null)
     private var sendThread: Thread? = null
     private var receiveThread: Thread? = null
+    private var tcpThread: Thread? = null
+    private val tcpSocket = AtomicReference<Socket?>(null)
 
     // Replies are handed from the receive thread to the send thread, which owns LinkHealth
     private val lastReply = AtomicReference<Pair<StatusPacket, Long>?>(null)
@@ -99,6 +102,7 @@ class DsConnection(
             start()
         }
         receiveThread = Thread(::receiveLoop, "ds-receive").apply { start() }
+        tcpThread = Thread(::tcpLoop, "ds-tcp").apply { start() }
     }
 
     fun stop() {
@@ -111,11 +115,14 @@ class DsConnection(
             // Already unregistered
         }
         socket.getAndSet(null)?.close()
+        closeTcp()
         wifiLock.release()
         sendThread?.join(200)
         receiveThread?.join(200)
+        tcpThread?.join(200)
         sendThread = null
         receiveThread = null
+        tcpThread = null
         wifi = null
         lastReply.set(null)
         mainHandler.post { onStatus(LinkSnapshot()) }
@@ -196,6 +203,48 @@ class DsConnection(
                 // Socket was closed while switching networks
                 if (running) Thread.sleep(20)
             }
+        }
+    }
+
+    // Keeps a TCP connection to port 1740 open, reconnecting every second if it drops.
+    // Nothing is sent; incoming bytes (robot console messages) are read and dropped.
+    // Enable and e-stop never depend on this: they only travel in the UDP packets.
+    private fun tcpLoop() {
+        val buffer = ByteArray(4096)
+        while (running) {
+            val target = address
+            if (target == null) {
+                Thread.sleep(1000)
+                continue
+            }
+            val s = Socket()
+            try {
+                wifi?.bindSocket(s)
+                s.connect(InetSocketAddress(target, DsProtocol.TCP_PORT), 1000)
+                s.soTimeout = 200
+                tcpSocket.set(s)
+                while (running && !s.isClosed) {
+                    try {
+                        if (s.getInputStream().read(buffer) < 0) break
+                    } catch (_: SocketTimeoutException) {
+                        // Lets the loop notice stop()
+                    }
+                }
+            } catch (e: IOException) {
+                Log.v(TAG, "tcp: ${e.message}")
+            } finally {
+                closeTcp()
+                try { s.close() } catch (_: IOException) {}
+            }
+            if (running) Thread.sleep(1000)
+        }
+    }
+
+    private fun closeTcp() {
+        try {
+            tcpSocket.getAndSet(null)?.close()
+        } catch (_: IOException) {
+            // Already closed
         }
     }
 

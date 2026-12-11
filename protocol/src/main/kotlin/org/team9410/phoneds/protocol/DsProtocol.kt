@@ -8,6 +8,9 @@ import kotlin.math.roundToInt
 object DsProtocol {
     const val ROBOT_PORT = 1110 // phone -> robot
     const val DS_PORT = 1150 // robot -> phone
+    // TCP: the official DS keeps this open. WPILib's sim only turns off the Sim GUI's own
+    // driver station (which would overwrite our joysticks) while a client is connected here.
+    const val TCP_PORT = 1740
     const val SEND_PERIOD_MS = 20L
     const val COMM_VERSION = 0x01
 

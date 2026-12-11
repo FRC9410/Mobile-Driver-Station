@@ -46,6 +46,8 @@ The last one installs on a phone connected over USB debugging. On Windows use `g
 3. Find the Mac's IP with `ipconfig getifaddr en0`.
 4. On the phone (same Wi-Fi), set **Settings → Connect to → Simulator on a laptop** to that IP.
 5. The **Robot** and **Code** lights should turn green. The sim always reports 12.0 V.
+   The phone also holds a TCP connection to port 1740, like the official DS. Without it the Sim GUI keeps
+   running its own driver station and overwrites the phone's joysticks with empty data every frame.
 
 6. Open the Controller or Touch screen and hold ENABLE for 1 s. The Sim GUI should show the robot enabled in teleop.
    If ENABLE stays grey, the orange note in the status bar says why (e.g. NO ROBOT, NO ROBOT CODE).
