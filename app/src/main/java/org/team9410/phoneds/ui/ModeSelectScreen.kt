@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -73,6 +74,12 @@ fun ModeSelectScreen(
                 statusText = controllerName ?: "No controller connected",
                 statusColor = if (controllerName != null) DsColors.Enabled else DsColors.TextDim,
                 onClick = { onSelect(InputMode.Controller) },
+                // Pairing is only offered while nothing is connected
+                action = if (controllerName == null) {
+                    { PillButton("Pair Bluetooth controller", onPairBluetooth) }
+                } else {
+                    null
+                },
             )
             Spacer(Modifier.height(10.dp))
             ModeCard(
@@ -82,12 +89,8 @@ fun ModeSelectScreen(
                 statusColor = DsColors.TextDim,
                 onClick = { onSelect(InputMode.Touch) },
             )
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextLink("Pair Bluetooth controller", onPairBluetooth)
-                Spacer(Modifier.weight(1f))
-                TextLink("Settings · $teamNumber · $robotAddress", onSettings)
-            }
+            Spacer(Modifier.height(10.dp))
+            SettingsButton(teamNumber, robotAddress, onSettings)
         }
     }
 }
@@ -99,11 +102,13 @@ private fun ModeCard(
     statusText: String?,
     statusColor: Color,
     onClick: () -> Unit,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .clip(shape)
             .background(DsColors.ControlFill)
             .border(1.dp, DsColors.ControlOutline, shape)
@@ -111,7 +116,7 @@ private fun ModeCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Gold edge, like the logo's lightning bolt
-        Box(Modifier.width(6.dp).height(84.dp).background(DsColors.Gold))
+        Box(Modifier.width(6.dp).fillMaxHeight().background(DsColors.Gold))
         Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(title, color = DsColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Black)
             Text(description, color = DsColors.TextDim, fontSize = 13.sp)
@@ -123,13 +128,18 @@ private fun ModeCard(
                     Text(statusText, color = statusColor, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                 }
             }
+            if (action != null) {
+                Spacer(Modifier.height(8.dp))
+                action()
+            }
         }
         Text("›", color = DsColors.Gold, fontSize = 32.sp, modifier = Modifier.padding(end = 16.dp))
     }
 }
 
 @Composable
-private fun TextLink(text: String, onClick: () -> Unit) {
+private fun PillButton(text: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
     Text(
         text,
         color = DsColors.Gold,
@@ -137,14 +147,40 @@ private fun TextLink(text: String, onClick: () -> Unit) {
         fontSize = 13.sp,
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(shape)
+            .border(1.5.dp, DsColors.Gold, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
     )
+}
+
+// Gold-outlined row so Settings is easy to find, with the current team and robot address
+@Composable
+private fun SettingsButton(teamNumber: Int, robotAddress: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(DsColors.Gold.copy(alpha = 0.10f))
+            .border(2.dp, DsColors.Gold, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // \uFE0E keeps the gear a plain symbol, not an emoji
+        Text("⚙\uFE0E", color = DsColors.Gold, fontSize = 26.sp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Settings", color = DsColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Black)
+            Text("Team $teamNumber · robot at $robotAddress", color = DsColors.TextDim, fontSize = 13.sp, maxLines = 1)
+        }
+        Text("›", color = DsColors.Gold, fontSize = 28.sp)
+    }
 }
 
 @Preview(widthDp = 860, heightDp = 390)
 @Composable
 private fun ModeSelectScreenPreview() {
-    DriverStationTheme { ModeSelectScreen("Backbone One", 9410, "10.94.10.2", {}, {}, {}) }
+    DriverStationTheme { ModeSelectScreen(null, 9410, "10.94.10.2", {}, {}, {}) }
 }
