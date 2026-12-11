@@ -59,15 +59,23 @@ class GamepadInput(
 
     fun onMotion(event: MotionEvent): Boolean {
         if (event.deviceId !in gamepadIds || event.action != MotionEvent.ACTION_MOVE) return false
-        left = StickMath.toPosition(event.getAxisValue(MotionEvent.AXIS_X), event.getAxisValue(MotionEvent.AXIS_Y), 1f)
+        // Some controllers show up as more than one device (e.g. gamepad plus motion sensor or touchpad).
+        // Only read axes this device actually has, so events from the other part can't reset them to 0.
+        val device = event.device
+        fun axis(a: Int): Float? = if (device?.getMotionRange(a) != null) event.getAxisValue(a) else null
+
+        val x = axis(MotionEvent.AXIS_X)
+        val y = axis(MotionEvent.AXIS_Y)
+        if (x != null && y != null) left = StickMath.toPosition(x, y, 1f)
         // Most controllers put the right stick on Z / RZ, some on RX / RY
-        val hasZ = event.device?.getMotionRange(MotionEvent.AXIS_Z) != null
-        val rx = if (hasZ) MotionEvent.AXIS_Z else MotionEvent.AXIS_RX
-        val ry = if (hasZ) MotionEvent.AXIS_RZ else MotionEvent.AXIS_RY
-        right = StickMath.toPosition(event.getAxisValue(rx), event.getAxisValue(ry), 1f)
-        leftTriggerAxis = maxOf(event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_BRAKE))
-        rightTriggerAxis = maxOf(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS))
-        hatDpad = Dpad.fromHat(event.getAxisValue(MotionEvent.AXIS_HAT_X), event.getAxisValue(MotionEvent.AXIS_HAT_Y))
+        val rx = axis(MotionEvent.AXIS_Z) ?: axis(MotionEvent.AXIS_RX)
+        val ry = axis(MotionEvent.AXIS_RZ) ?: axis(MotionEvent.AXIS_RY)
+        if (rx != null && ry != null) right = StickMath.toPosition(rx, ry, 1f)
+        listOfNotNull(axis(MotionEvent.AXIS_LTRIGGER), axis(MotionEvent.AXIS_BRAKE)).maxOrNull()?.let { leftTriggerAxis = it }
+        listOfNotNull(axis(MotionEvent.AXIS_RTRIGGER), axis(MotionEvent.AXIS_GAS)).maxOrNull()?.let { rightTriggerAxis = it }
+        val hatX = axis(MotionEvent.AXIS_HAT_X)
+        val hatY = axis(MotionEvent.AXIS_HAT_Y)
+        if (hatX != null && hatY != null) hatDpad = Dpad.fromHat(hatX, hatY)
         publish()
         return true
     }
