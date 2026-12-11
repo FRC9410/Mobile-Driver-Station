@@ -1,0 +1,25 @@
+package org.team9410.phoneds.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+// Stand-in so the screen can be tried before networking exists. It sends nothing to any robot.
+// Replace it with the real connection and SafetyController in Phase 3. Don't grow it into one.
+class UiPreviewController {
+    var status by mutableStateOf(RobotStatus())
+        private set
+
+    fun onEnableHeld() {
+        if (status.mode == RobotMode.Disabled) status = status.copy(mode = RobotMode.Enabled)
+    }
+
+    fun onDisable() {
+        if (status.mode == RobotMode.Enabled) status = status.copy(mode = RobotMode.Disabled)
+    }
+
+    // E-stop sticks until the app process restarts
+    fun onEStop() {
+        status = status.copy(mode = RobotMode.EStopped)
+    }
+}

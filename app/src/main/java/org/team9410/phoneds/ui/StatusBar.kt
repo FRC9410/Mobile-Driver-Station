@@ -1,0 +1,83 @@
+package org.team9410.phoneds.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.team9410.phoneds.ui.theme.DsColors
+import java.util.Locale
+
+@Composable
+fun StatusBar(status: RobotStatus, modifier: Modifier = Modifier) {
+    Row(
+        modifier.background(DsColors.Bar).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
+        StatusLight(status.codeRunning, "Code")
+        Text(
+            status.batteryVolts?.let { String.format(Locale.US, "%.1f V", it) } ?: "-- V",
+            color = DsColors.Text,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+            modeLabel(status.mode),
+            color = modeColor(status.mode),
+            fontWeight = FontWeight.Black,
+            fontSize = 18.sp,
+            letterSpacing = 1.sp,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+            "UI PREVIEW",
+            color = DsColors.Warning,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .background(DsColors.Warning.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+        Text("${status.teamNumber}", color = DsColors.TextDim, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun StatusLight(on: Boolean, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(10.dp)
+                .background(if (on) DsColors.Enabled else DsColors.EStop, CircleShape),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = DsColors.Text)
+    }
+}
+
+fun modeLabel(mode: RobotMode): String = when (mode) {
+    RobotMode.Disabled -> "DISABLED"
+    RobotMode.Enabled -> "ENABLED"
+    RobotMode.EStopped -> "E-STOPPED"
+}
+
+fun modeColor(mode: RobotMode): Color = when (mode) {
+    RobotMode.Disabled -> DsColors.Disabled
+    RobotMode.Enabled -> DsColors.Enabled
+    RobotMode.EStopped -> DsColors.EStop
+}

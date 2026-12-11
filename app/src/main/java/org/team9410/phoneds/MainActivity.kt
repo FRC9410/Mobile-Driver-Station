@@ -4,48 +4,44 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import org.team9410.phoneds.ui.DriverStationScreen
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 
 class MainActivity : ComponentActivity() {
+    private val app get() = application as PhoneDsApp
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        hideSystemBars()
         setContent {
             DriverStationTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    DriverStationScreen(Modifier.padding(innerPadding))
-                }
+                DriverStationScreen(
+                    status = app.robot.status,
+                    controller = app.onScreenController,
+                    onEnableHeld = app.robot::onEnableHeld,
+                    onDisable = app.robot::onDisable,
+                    onEStop = app.robot::onEStop,
+                )
             }
         }
     }
-}
 
-// Placeholder screen until the real driver station UI exists
-@Composable
-fun DriverStationScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text("Driver Station", style = MaterialTheme.typography.headlineMedium)
-        Text("No robot connected")
+    // Leaving the screen always disables and lets go of every control
+    override fun onStop() {
+        super.onStop()
+        app.robot.onDisable()
+        app.onScreenController.reset()
     }
-}
 
-@Preview(widthDp = 800, heightDp = 400)
-@Composable
-fun DriverStationScreenPreview() {
-    DriverStationTheme { DriverStationScreen() }
+    // Full screen so a stray swipe is less likely to pull up the system bars
+    private fun hideSystemBars() {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
 }
