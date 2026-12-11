@@ -46,6 +46,7 @@ fun ControllerScreen(
     controllerName: String?,
     input: XboxInput,
     onEnableHeld: () -> Unit,
+    onClearEStop: () -> Unit,
     onDisable: () -> Unit,
     onEStop: () -> Unit,
     onMenu: () -> Unit,
@@ -69,7 +70,7 @@ fun ControllerScreen(
             }
 
             Column(Modifier.width(safetyWidth).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Gap)) {
-                EnableButton(status.mode, controllerName != null, onEnableHeld, Modifier.fillMaxWidth().weight(1f))
+                EnableButton(status.mode, controllerName != null, onEnableHeld, onClearEStop, Modifier.fillMaxWidth().weight(1f))
                 DisableButton(onDisable, Modifier.fillMaxWidth().weight(1f))
             }
 
@@ -172,7 +173,7 @@ private fun ControllerScreenPreview() {
             RobotStatus(),
             "Backbone One",
             XboxInput(leftY = -0.7f, rightX = 0.5f, rightTrigger = 0.6f, buttons = setOf(XboxButton.A), pov = 90),
-            {}, {}, {}, {},
+            {}, {}, {}, {}, {},
         )
     }
 }

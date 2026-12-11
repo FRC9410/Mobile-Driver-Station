@@ -33,6 +33,7 @@ fun DriverStationScreen(
     status: RobotStatus,
     controller: OnScreenController,
     onEnableHeld: () -> Unit,
+    onClearEStop: () -> Unit,
     onDisable: () -> Unit,
     onEStop: () -> Unit,
     onMenu: () -> Unit,
@@ -57,6 +58,7 @@ fun DriverStationScreen(
                 mode = status.mode,
                 canEnable = true,
                 onEnableHeld = onEnableHeld,
+                onClearEStop = onClearEStop,
                 onDisable = onDisable,
                 onEStop = onEStop,
                 modifier = Modifier.width(layout.centerWidth).fillMaxHeight().padding(horizontal = Gap),
@@ -141,6 +143,6 @@ private fun Dpad(controller: OnScreenController, buttonSize: Dp, modifier: Modif
 @Composable
 private fun DriverStationScreenPreview() {
     DriverStationTheme {
-        DriverStationScreen(RobotStatus(), OnScreenController(), {}, {}, {}, {})
+        DriverStationScreen(RobotStatus(), OnScreenController(), {}, {}, {}, {}, {})
     }
 }

@@ -28,7 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.team9410.phoneds.ui.controls.HoldToEnableButton
+import org.team9410.phoneds.ui.controls.CLEAR_ESTOP_HOLD_NANOS
+import org.team9410.phoneds.ui.controls.ENABLE_HOLD_NANOS
+import org.team9410.phoneds.ui.controls.HoldButton
 import org.team9410.phoneds.ui.theme.DsColors
 
 // Center column: a top row (BACK / START, or the controller name), the big STOP, then DISABLE / ENABLE.
@@ -38,6 +40,7 @@ fun SafetyPanel(
     mode: RobotMode,
     canEnable: Boolean,
     onEnableHeld: () -> Unit,
+    onClearEStop: () -> Unit,
     onDisable: () -> Unit,
     onEStop: () -> Unit,
     modifier: Modifier = Modifier,
@@ -55,7 +58,7 @@ fun SafetyPanel(
 
         Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DisableButton(onDisable, Modifier.weight(1f).fillMaxHeight())
-            EnableButton(mode, canEnable, onEnableHeld, Modifier.weight(1f).fillMaxHeight())
+            EnableButton(mode, canEnable, onEnableHeld, onClearEStop, Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
@@ -65,7 +68,7 @@ fun SafetyPanel(
 @Composable
 fun StopButton(mode: RobotMode, onEStop: () -> Unit, modifier: Modifier = Modifier) {
     ActOnTouchButton(
-        label = if (mode == RobotMode.EStopped) "E-STOPPED\nrestart app\nto clear" else "STOP",
+        label = if (mode == RobotMode.EStopped) "E-STOPPED" else "STOP",
         color = DsColors.EStop,
         filled = true,
         fontSizeSp = if (mode == RobotMode.EStopped) 18 else 40,
@@ -79,19 +82,40 @@ fun DisableButton(onDisable: () -> Unit, modifier: Modifier = Modifier) {
     ActOnTouchButton(label = "DISABLE", color = DsColors.Disabled, onTouch = onDisable, modifier = modifier)
 }
 
+// ENABLE (1 s hold). While e-stopped it becomes CLEAR E-STOP (5 s hold), which goes back to DISABLED, never ENABLED.
 @Composable
-fun EnableButton(mode: RobotMode, canEnable: Boolean, onEnableHeld: () -> Unit, modifier: Modifier = Modifier) {
-    HoldToEnableButton(
-        available = mode == RobotMode.Disabled && canEnable,
-        label = when (mode) {
-            RobotMode.Disabled -> if (canEnable) "ENABLE" else "NO INPUT"
-            RobotMode.Enabled -> "ENABLED"
-            RobotMode.EStopped -> "LOCKED"
-        },
-        hint = if (mode == RobotMode.Disabled && canEnable) "hold 1 s" else null,
-        onHoldComplete = onEnableHeld,
-        modifier = modifier,
-    )
+fun EnableButton(
+    mode: RobotMode,
+    canEnable: Boolean,
+    onEnableHeld: () -> Unit,
+    onClearEStop: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (mode == RobotMode.EStopped) {
+        HoldButton(
+            available = true,
+            label = "CLEAR E-STOP",
+            hint = "hold 5 s",
+            holdNanos = CLEAR_ESTOP_HOLD_NANOS,
+            accent = DsColors.Warning,
+            onHoldComplete = onClearEStop,
+            modifier = modifier,
+        )
+    } else {
+        HoldButton(
+            available = mode == RobotMode.Disabled && canEnable,
+            label = when {
+                mode == RobotMode.Enabled -> "ENABLED"
+                canEnable -> "ENABLE"
+                else -> "NO INPUT"
+            },
+            hint = if (mode == RobotMode.Disabled && canEnable) "hold 1 s" else null,
+            holdNanos = ENABLE_HOLD_NANOS,
+            accent = DsColors.Enabled,
+            onHoldComplete = onEnableHeld,
+            modifier = modifier,
+        )
+    }
 }
 
 // Fires the moment a finger lands, not on release, so stopping is never delayed

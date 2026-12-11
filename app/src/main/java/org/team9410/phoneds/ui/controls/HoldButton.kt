@@ -22,6 +22,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,15 +31,18 @@ import kotlinx.coroutines.launch
 import org.team9410.phoneds.ui.theme.DsColors
 
 const val ENABLE_HOLD_NANOS = 1_000_000_000L
+const val CLEAR_ESTOP_HOLD_NANOS = 5_000_000_000L
 
-// ENABLE only fires after a continuous 1.0 s hold. Releasing early cancels.
-// Timed with frame timestamps, so a frozen UI can't enable and the phone's animation speed setting can't shorten it.
+// Fires only after a continuous hold of holdNanos (1 s for ENABLE, 5 s to clear e-stop). Releasing early cancels.
+// Timed with frame timestamps, so a frozen UI can't fire it and the phone's animation speed setting can't shorten it.
 // This is a UI guard only. The safety controller (Phase 3) checks the hold again on its own.
 @Composable
-fun HoldToEnableButton(
+fun HoldButton(
     available: Boolean,
     label: String,
     hint: String?,
+    holdNanos: Long,
+    accent: Color,
     onHoldComplete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -51,8 +55,10 @@ fun HoldToEnableButton(
         modifier
             .clip(shape)
             .background(DsColors.ControlFill)
-            .border(2.dp, if (available) DsColors.Enabled else DsColors.ControlOutline, shape)
-            .pointerInput(available) {
+            .border(2.dp, if (available) accent else DsColors.ControlOutline, shape)
+            // Keyed on holdNanos too: when the button switches between CLEAR E-STOP and ENABLE,
+            // any hold in progress is cancelled and the finger has to lift and press again.
+            .pointerInput(available, holdNanos) {
                 if (!available) return@pointerInput
                 awaitEachGesture {
                     awaitFirstDown().consume()
@@ -60,8 +66,8 @@ fun HoldToEnableButton(
                         val start = withFrameNanos { it }
                         while (true) {
                             val elapsed = withFrameNanos { it } - start
-                            progress = (elapsed.toFloat() / ENABLE_HOLD_NANOS).coerceAtMost(1f)
-                            if (elapsed >= ENABLE_HOLD_NANOS) {
+                            progress = (elapsed.toFloat() / holdNanos).coerceAtMost(1f)
+                            if (elapsed >= holdNanos) {
                                 currentOnHoldComplete()
                                 break
                             }
@@ -82,7 +88,7 @@ fun HoldToEnableButton(
                 .align(Alignment.CenterStart)
                 .fillMaxHeight()
                 .fillMaxWidth(progress)
-                .background(DsColors.Enabled.copy(alpha = 0.45f)),
+                .background(accent.copy(alpha = 0.45f)),
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(

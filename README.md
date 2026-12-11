@@ -45,7 +45,7 @@ These hold for every change to this app, even if a later instruction seems to as
 
 1. The robot must stop on its own if phone packets stop. The phone stops sending "enabled" after 0.5 s without robot replies. The robot code also stops on its own timer (Phase 7). Never rely on only one side.
 2. The app always starts disabled. Every reconnect comes back disabled. Enabling always needs a deliberate press-and-hold.
-3. E-stop always wins. Any e-stop input (volume rocker, on-screen STOP, gamepad button) sets the e-stop bit at once and keeps it set until the app restarts.
+3. E-stop always wins. Any e-stop input (volume rocker, on-screen STOP, holding BACK + START on a controller) sets the e-stop bit at once and keeps it set until the app restarts or the operator holds the on-screen CLEAR E-STOP button for 5 s. Clearing only returns to disabled; enabling still needs its own hold. No controller input can clear it. The roboRIO latches its own e-stop until it reboots.
 4. Disable the robot when the app leaves the foreground, the screen turns off, the Wi-Fi network changes, or the app crashes.
 5. All networking runs off the main thread. A frozen UI must never keep sending "enabled".
 6. Any code that touches enable, disable, e-stop or the watchdog gets a unit test and a line-by-line review by hand.

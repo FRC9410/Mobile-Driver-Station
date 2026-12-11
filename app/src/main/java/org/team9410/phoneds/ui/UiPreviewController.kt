@@ -21,8 +21,13 @@ class UiPreviewController {
     // Controller unplugged or out of Bluetooth range
     fun onInputLost() = onDisable()
 
-    // E-stop sticks until the app process restarts
+    // E-stop sticks until it's cleared with the 5 s hold or the app restarts
     fun onEStop() {
         status = status.copy(mode = RobotMode.EStopped)
+    }
+
+    // Only ever goes back to DISABLED. Enabling still needs its own 1 s hold.
+    fun onClearEStop() {
+        if (status.mode == RobotMode.EStopped) status = status.copy(mode = RobotMode.Disabled)
     }
 }
