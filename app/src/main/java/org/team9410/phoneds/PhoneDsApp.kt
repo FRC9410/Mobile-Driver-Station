@@ -23,8 +23,9 @@ class PhoneDsApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // A controller unplugging, dying or leaving Bluetooth range always disables
-        gamepad = GamepadInput(this, onControllerLost = robot::onInputLost)
+        // A controller unplugging, dying or leaving Bluetooth range always disables.
+        // Holding BACK + START on any controller e-stops, in either mode.
+        gamepad = GamepadInput(this, onControllerLost = robot::onInputLost, onEStopCombo = robot::onEStop)
     }
 
     fun selectMode(mode: InputMode) {

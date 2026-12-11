@@ -2,12 +2,15 @@ package org.team9410.phoneds.input
 
 import android.content.Context
 import android.hardware.input.InputManager
+import android.os.Handler
+import android.os.Looper
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import org.team9410.phoneds.protocol.ComboHold
 import org.team9410.phoneds.protocol.Dpad
 import org.team9410.phoneds.protocol.DpadDirection
 import org.team9410.phoneds.protocol.StickMath
@@ -18,11 +21,16 @@ import java.util.concurrent.atomic.AtomicReference
 
 // Reads a plugged-in or paired gamepad (Backbone, Kishi, Xbox...) as one Xbox controller.
 // The activity forwards its key and motion events here. onControllerLost runs when a gamepad disconnects.
+// onEStopCombo runs when BACK + START are held together for 0.3 s, in any mode.
 class GamepadInput(
     context: Context,
     private val onControllerLost: () -> Unit,
+    private val onEStopCombo: () -> Unit,
 ) : InputManager.InputDeviceListener {
     private val gamepadIds = mutableSetOf<Int>()
+    private val handler = Handler(Looper.getMainLooper())
+    private val eStopCombo = ComboHold(ComboHold.ESTOP_HOLD_NANOS)
+    private val checkEStopLater = Runnable { checkEStopCombo() }
 
     // Name of the connected controller, or null when none is plugged in
     var controllerName by mutableStateOf<String?>(null)
@@ -79,7 +87,23 @@ class GamepadInput(
             KeyEvent.KEYCODE_BUTTON_R2 -> rightTriggerKey = down
         }
         publish()
+        checkEStopCombo()
         return true
+    }
+
+    // No key event arrives while both buttons stay held, so a timer runs the check again
+    // at the exact moment the hold time is up.
+    private fun checkEStopCombo() {
+        handler.removeCallbacks(checkEStopLater)
+        val now = System.nanoTime()
+        val held = XboxButton.Back in buttons && XboxButton.Start in buttons
+        if (eStopCombo.update(held, now)) {
+            onEStopCombo()
+            return
+        }
+        eStopCombo.remainingNanos(now)?.let { nanos ->
+            handler.postDelayed(checkEStopLater, nanos / 1_000_000 + 1)
+        }
     }
 
     // Lets go of everything, e.g. when the app leaves the screen
@@ -94,6 +118,7 @@ class GamepadInput(
         leftTriggerKey = false
         rightTriggerKey = false
         publish()
+        checkEStopCombo()
     }
 
     override fun onInputDeviceAdded(deviceId: Int) {

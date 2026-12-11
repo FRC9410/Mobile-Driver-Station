@@ -128,6 +128,9 @@ private fun ControllerBadge(name: String?) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
+    if (name != null) {
+        Text("  ·  hold BACK + START to e-stop", color = DsColors.TextDim, maxLines = 1)
+    }
 }
 
 @Composable
