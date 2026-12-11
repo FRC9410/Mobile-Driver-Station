@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Mobile Driver Station"
 include(":app")
+include(":protocol")
