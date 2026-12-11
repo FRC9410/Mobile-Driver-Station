@@ -5,6 +5,8 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -40,6 +42,14 @@ class DsConnection(
     private val onStatus: (LinkSnapshot) -> Unit,
 ) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
+
+    // Phone Wi-Fi saves power by sleeping between packets, which adds 100+ ms gaps.
+    // This lock keeps it awake and low-latency while the link runs (the app is on screen).
+    private val wifiLock = context.getSystemService(WifiManager::class.java).createWifiLock(
+        if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+        else @Suppress("DEPRECATION") WifiManager.WIFI_MODE_FULL_HIGH_PERF,
+        "phoneds:link",
+    ).apply { setReferenceCounted(false) }
     private val mainHandler = Handler(Looper.getMainLooper())
 
     @Volatile private var running = false
@@ -77,6 +87,7 @@ class DsConnection(
         }
         running = true
         reopen = true
+        wifiLock.acquire()
         val request = NetworkRequest.Builder()
             .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
             // Robot radios and Systemcore have no internet
@@ -100,6 +111,7 @@ class DsConnection(
             // Already unregistered
         }
         socket.getAndSet(null)?.close()
+        wifiLock.release()
         sendThread?.join(200)
         receiveThread?.join(200)
         sendThread = null
