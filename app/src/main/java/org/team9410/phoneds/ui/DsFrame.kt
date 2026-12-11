@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +24,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -50,16 +52,27 @@ fun DsFrame(
         }
     }
 
+    // Border follows the phone's rounded screen corners. The layout ignores the camera cutout
+    // (it falls in empty space at the middle of a short edge), so nothing gets pushed sideways.
+    val corner = rememberScreenCornerRadius()
+    val borderWidth = 6.dp
     Box(
         Modifier
             .fillMaxSize()
-            .background(DsColors.Background)
-            .border(6.dp, borderColor(status))
-            .padding(6.dp)
-            .safeDrawingPadding(),
+            .background(Color.Black)
+            .border(borderWidth, borderColor(status), RoundedCornerShape(corner))
+            .padding(borderWidth)
+            .clip(RoundedCornerShape((corner - borderWidth).coerceAtLeast(0.dp)))
+            .background(DsColors.Background),
     ) {
         Column(Modifier.fillMaxSize()) {
-            StatusBar(status, onMenu, Modifier.fillMaxWidth().height(36.dp))
+            // Extra side padding keeps the MENU chip and team number clear of the rounded corners
+            StatusBar(
+                status,
+                onMenu,
+                Modifier.fillMaxWidth().height(36.dp),
+                sidePadding = maxOf(12.dp, corner * 0.5f),
+            )
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(Gap), content = content)
         }
     }

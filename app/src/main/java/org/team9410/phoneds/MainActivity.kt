@@ -3,10 +3,12 @@ package org.team9410.phoneds
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         hideSystemBars()
+        drawUnderCameraCutout()
         setContent {
             DriverStationTheme {
                 val robot = app.robot
@@ -84,6 +87,16 @@ class MainActivity : ComponentActivity() {
         } catch (_: ActivityNotFoundException) {
             // No Bluetooth settings screen on this device
         }
+    }
+
+    // Use the whole screen, including the strip beside the camera hole, so the layout stays centered
+    private fun drawUnderCameraCutout() {
+        val mode = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            else -> return
+        }
+        window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = mode }
     }
 
     // Full screen so a stray swipe is less likely to pull up the system bars

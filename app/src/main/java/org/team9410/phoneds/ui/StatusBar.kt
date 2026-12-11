@@ -18,15 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.ui.theme.DsColors
 import java.util.Locale
 
 @Composable
-fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modifier) {
+fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modifier, sidePadding: Dp = 12.dp) {
     // A Box, not a Row, so the state label sits in the true center no matter how wide the sides are
-    Box(modifier.background(DsColors.Bar).padding(horizontal = 12.dp)) {
+    Box(modifier.background(DsColors.Bar).padding(horizontal = sidePadding)) {
         Row(
             Modifier.align(Alignment.CenterStart),
             verticalAlignment = Alignment.CenterVertically,
