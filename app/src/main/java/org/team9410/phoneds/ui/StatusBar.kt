@@ -81,13 +81,16 @@ fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modi
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painterResource(R.drawable.powerhouse_logo),
-                    contentDescription = null,
-                    modifier = Modifier.height(24.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text("${LocalTeamSettings.current.teamNumber}", color = DsColors.Gold, fontWeight = FontWeight.Black)
+                val team = LocalTeamSettings.current
+                if (team.isPowerhouse) {
+                    Image(
+                        painterResource(R.drawable.powerhouse_logo),
+                        contentDescription = null,
+                        modifier = Modifier.height(24.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text("${team.teamNumber}", color = DsColors.Gold, fontWeight = FontWeight.Black)
             }
         }
     }

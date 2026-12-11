@@ -5,7 +5,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.content.edit
 import org.team9410.phoneds.protocol.RobotAddress
 
-const val DEFAULT_TEAM = 9410
+const val POWERHOUSE_TEAM = 9410
+const val DEFAULT_TEAM = POWERHOUSE_TEAM
 
 // Which team's robot to talk to. customAddress overrides 10.TE.AM.2, e.g. for testing against a simulator.
 data class TeamSettings(
@@ -13,6 +14,9 @@ data class TeamSettings(
     val customAddress: String? = null,
 ) {
     val robotAddress: String get() = customAddress ?: RobotAddress.forTeam(teamNumber)
+
+    // The Powerhouse logo is only shown for team 9410
+    val isPowerhouse: Boolean get() = teamNumber == POWERHOUSE_TEAM
 }
 
 // Lets any screen show the team number without passing it through every function

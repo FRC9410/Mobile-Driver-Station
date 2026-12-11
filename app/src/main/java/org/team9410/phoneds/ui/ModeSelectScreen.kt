@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.R
+import org.team9410.phoneds.settings.POWERHOUSE_TEAM
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 import org.team9410.phoneds.ui.theme.DsColors
 
@@ -56,11 +57,17 @@ fun ModeSelectScreen(
         horizontalArrangement = Arrangement.spacedBy(40.dp),
     ) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(
-                painterResource(R.drawable.powerhouse_logo),
-                contentDescription = "Team 9410 Powerhouse",
-                modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp),
-            )
+            if (teamNumber == POWERHOUSE_TEAM) {
+                Image(
+                    painterResource(R.drawable.powerhouse_logo),
+                    contentDescription = "Team 9410 Powerhouse",
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp),
+                )
+            } else {
+                // Other teams get their number in place of the Powerhouse logo
+                Text("TEAM", color = DsColors.TextDim, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = 4.sp)
+                Text("$teamNumber", color = DsColors.Text, fontWeight = FontWeight.Black, fontSize = 96.sp)
+            }
             Spacer(Modifier.height(12.dp))
             Text("DRIVER STATION", color = DsColors.Gold, fontWeight = FontWeight.Black, fontSize = 18.sp, letterSpacing = 4.sp)
         }
