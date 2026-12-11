@@ -47,7 +47,7 @@ import org.team9410.phoneds.ui.theme.DsColors
 import org.team9410.phoneds.ui.theme.accentClash
 import org.team9410.phoneds.ui.theme.toHsv
 
-// Pick any accent color: quick presets, a saturation/brightness square, a hue bar, or a typed hex code.
+// Pick any accent color: a saturation/brightness square, a hue bar, quick presets, or a typed hex code.
 // Calls onChange with an ARGB int whenever the color changes.
 @Composable
 fun ColorPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -80,96 +80,101 @@ fun ColorPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifie
         currentOnChange(next)
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AccentColor.entries.forEach { preset ->
-                val presetArgb = preset.color.toArgb()
-                Swatch(preset.color, selected = presetArgb == argb, onClick = { onChange(presetArgb) })
-            }
-        }
-
-        // Left to right: grey to full color. Top to bottom: bright to dark.
-        val pureHue = Color.hsv(hue, 1f, 1f)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(120.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .pointerInput(Unit) {
-                    fun at(p: Offset) = pick(
-                        s = (p.x / size.width).coerceIn(0f, 1f),
-                        v = 1f - (p.y / size.height).coerceIn(0f, 1f),
-                    )
-                    detectTapGestures { at(it) }
-                }
-                .pointerInput(Unit) {
-                    detectDragGestures { change, _ ->
-                        change.consume()
-                        pick(
-                            s = (change.position.x / size.width).coerceIn(0f, 1f),
-                            v = 1f - (change.position.y / size.height).coerceIn(0f, 1f),
+    // Landscape layout: color square and hue bar on the left, presets and hex on the right
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Left to right: grey to full color. Top to bottom: bright to dark.
+            val pureHue = Color.hsv(hue, 1f, 1f)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(104.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .pointerInput(Unit) {
+                        fun at(p: Offset) = pick(
+                            s = (p.x / size.width).coerceIn(0f, 1f),
+                            v = 1f - (p.y / size.height).coerceIn(0f, 1f),
                         )
+                        detectTapGestures { at(it) }
                     }
-                },
-        ) {
-            Canvas(Modifier.matchParentSize()) {
-                drawRect(Brush.horizontalGradient(listOf(Color.White, pureHue)))
-                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
-                val marker = Offset(saturation * size.width, (1f - value) * size.height)
-                drawCircle(Color.Black, 9.dp.toPx(), marker, style = Stroke(3.dp.toPx()))
-                drawCircle(Color.White, 9.dp.toPx(), marker, style = Stroke(1.5.dp.toPx()))
-            }
-        }
-
-        val hues = remember { (0..6).map { Color.hsv(it * 60f % 360f, 1f, 1f) } }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(26.dp)
-                .clip(RoundedCornerShape(13.dp))
-                .pointerInput(Unit) {
-                    detectTapGestures { pick(h = (it.x / size.width).coerceIn(0f, 1f) * 359.9f) }
+                    .pointerInput(Unit) {
+                        detectDragGestures { change, _ ->
+                            change.consume()
+                            pick(
+                                s = (change.position.x / size.width).coerceIn(0f, 1f),
+                                v = 1f - (change.position.y / size.height).coerceIn(0f, 1f),
+                            )
+                        }
+                    },
+            ) {
+                Canvas(Modifier.matchParentSize()) {
+                    drawRect(Brush.horizontalGradient(listOf(Color.White, pureHue)))
+                    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+                    val marker = Offset(saturation * size.width, (1f - value) * size.height)
+                    drawCircle(Color.Black, 9.dp.toPx(), marker, style = Stroke(3.dp.toPx()))
+                    drawCircle(Color.White, 9.dp.toPx(), marker, style = Stroke(1.5.dp.toPx()))
                 }
-                .pointerInput(Unit) {
-                    detectDragGestures { change, _ ->
-                        change.consume()
-                        pick(h = (change.position.x / size.width).coerceIn(0f, 1f) * 359.9f)
+            }
+
+            val hues = remember { (0..6).map { Color.hsv(it * 60f % 360f, 1f, 1f) } }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(22.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .pointerInput(Unit) {
+                        detectTapGestures { pick(h = (it.x / size.width).coerceIn(0f, 1f) * 359.9f) }
                     }
-                },
-        ) {
-            Canvas(Modifier.matchParentSize()) {
-                drawRect(Brush.horizontalGradient(hues))
-                val x = hue / 360f * size.width
-                drawCircle(Color.White, size.height / 2 - 2.dp.toPx(), Offset(x, size.height / 2), style = Stroke(3.dp.toPx()))
+                    .pointerInput(Unit) {
+                        detectDragGestures { change, _ ->
+                            change.consume()
+                            pick(h = (change.position.x / size.width).coerceIn(0f, 1f) * 359.9f)
+                        }
+                    },
+            ) {
+                Canvas(Modifier.matchParentSize()) {
+                    drawRect(Brush.horizontalGradient(hues))
+                    val x = hue / 360f * size.width
+                    drawCircle(Color.White, size.height / 2 - 2.dp.toPx(), Offset(x, size.height / 2), style = Stroke(3.dp.toPx()))
+                }
             }
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(Color(argb)).border(2.dp, DsColors.ControlOutline, CircleShape))
-            Box(Modifier.width(12.dp))
-            OutlinedTextField(
-                value = hexText,
-                onValueChange = { text ->
-                    hexText = text.uppercase().filter { it == '#' || it.isLetterOrDigit() }.take(7)
-                    ColorHex.parse(hexText)?.let(onChange)
-                },
-                label = { Text("Hex") },
-                singleLine = true,
-                isError = ColorHex.parse(hexText) == null,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(argb),
-                    focusedLabelColor = Color(argb),
-                    cursorColor = Color(argb),
-                    focusedTextColor = DsColors.Text,
-                    unfocusedTextColor = DsColors.Text,
-                ),
-                modifier = Modifier.width(150.dp),
-            )
-        }
-
-        accentClash(argb)?.let { clash ->
-            Text("Heads up: ${clash.message}", color = DsColors.Warning, fontSize = 13.sp)
+        Column(Modifier.width(196.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AccentColor.entries.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { preset ->
+                        val presetArgb = preset.color.toArgb()
+                        Swatch(preset.color, selected = presetArgb == argb, onClick = { onChange(presetArgb) })
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(34.dp).clip(CircleShape).background(Color(argb)).border(2.dp, DsColors.ControlOutline, CircleShape))
+                Box(Modifier.width(10.dp))
+                OutlinedTextField(
+                    value = hexText,
+                    onValueChange = { text ->
+                        hexText = text.uppercase().filter { it == '#' || it.isLetterOrDigit() }.take(7)
+                        ColorHex.parse(hexText)?.let(onChange)
+                    },
+                    label = { Text("Hex") },
+                    singleLine = true,
+                    isError = ColorHex.parse(hexText) == null,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(argb),
+                        focusedLabelColor = Color(argb),
+                        cursorColor = Color(argb),
+                        focusedTextColor = DsColors.Text,
+                        unfocusedTextColor = DsColors.Text,
+                    ),
+                    modifier = Modifier.width(140.dp),
+                )
+            }
+            accentClash(argb)?.let { clash ->
+                Text(clash.message, color = DsColors.Warning, fontSize = 12.sp, maxLines = 2)
+            }
         }
     }
 }
