@@ -12,13 +12,16 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.team9410.phoneds.settings.LocalTeamSettings
 import org.team9410.phoneds.ui.ControllerScreen
 import org.team9410.phoneds.ui.DriverStationScreen
 import org.team9410.phoneds.ui.InputMode
 import org.team9410.phoneds.ui.ModeSelectScreen
+import org.team9410.phoneds.ui.SettingsScreen
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 
 class MainActivity : ComponentActivity() {
@@ -32,32 +35,41 @@ class MainActivity : ComponentActivity() {
         setContent {
             DriverStationTheme {
                 val robot = app.robot
-                when (app.inputMode) {
-                    null -> ModeSelectScreen(
-                        controllerName = app.gamepad.controllerName,
-                        teamNumber = robot.status.teamNumber,
-                        onSelect = app::selectMode,
-                        onPairBluetooth = ::openBluetoothSettings,
-                    )
-                    InputMode.Controller -> ControllerScreen(
-                        status = robot.status,
-                        controllerName = app.gamepad.controllerName,
-                        input = app.gamepad.input,
-                        onEnableHeld = robot::onEnableHeld,
-                        onClearEStop = robot::onClearEStop,
-                        onDisable = robot::onDisable,
-                        onEStop = robot::onEStop,
-                        onMenu = app::openMenu,
-                    )
-                    InputMode.Touch -> DriverStationScreen(
-                        status = robot.status,
-                        controller = app.onScreenController,
-                        onEnableHeld = robot::onEnableHeld,
-                        onClearEStop = robot::onClearEStop,
-                        onDisable = robot::onDisable,
-                        onEStop = robot::onEStop,
-                        onMenu = app::openMenu,
-                    )
+                CompositionLocalProvider(LocalTeamSettings provides app.settings) {
+                    when {
+                        app.showSettings -> SettingsScreen(
+                            current = app.settings,
+                            onSave = app::saveSettings,
+                            onBack = app::closeSettings,
+                        )
+                        app.inputMode == null -> ModeSelectScreen(
+                            controllerName = app.gamepad.controllerName,
+                            teamNumber = app.settings.teamNumber,
+                            robotAddress = app.settings.robotAddress,
+                            onSelect = app::selectMode,
+                            onPairBluetooth = ::openBluetoothSettings,
+                            onSettings = app::openSettings,
+                        )
+                        app.inputMode == InputMode.Controller -> ControllerScreen(
+                            status = robot.status,
+                            controllerName = app.gamepad.controllerName,
+                            input = app.gamepad.input,
+                            onEnableHeld = robot::onEnableHeld,
+                            onClearEStop = robot::onClearEStop,
+                            onDisable = robot::onDisable,
+                            onEStop = robot::onEStop,
+                            onMenu = app::openMenu,
+                        )
+                        else -> DriverStationScreen(
+                            status = robot.status,
+                            controller = app.onScreenController,
+                            onEnableHeld = robot::onEnableHeld,
+                            onClearEStop = robot::onClearEStop,
+                            onDisable = robot::onDisable,
+                            onEStop = robot::onEStop,
+                            onMenu = app::openMenu,
+                        )
+                    }
                 }
             }
         }

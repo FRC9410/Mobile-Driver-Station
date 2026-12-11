@@ -73,6 +73,8 @@ fun DsFrame(
                 Modifier.fillMaxWidth().height(36.dp),
                 sidePadding = maxOf(12.dp, corner * 0.5f),
             )
+            // Thin gold line under the status bar, from the logo's lightning bolt
+            Box(Modifier.fillMaxWidth().height(2.dp).background(DsColors.Gold.copy(alpha = 0.6f)))
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(Gap), content = content)
         }
     }

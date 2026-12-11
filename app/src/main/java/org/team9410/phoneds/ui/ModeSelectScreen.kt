@@ -1,5 +1,6 @@
 package org.team9410.phoneds.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,10 +11,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -22,65 +25,70 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.team9410.phoneds.R
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 import org.team9410.phoneds.ui.theme.DsColors
 
 enum class InputMode { Controller, Touch }
 
-// First screen: pick how to drive. The robot is always disabled here.
+// First screen: logo on the left, how to drive on the right. The robot is always disabled here.
 @Composable
 fun ModeSelectScreen(
     controllerName: String?,
     teamNumber: Int,
+    robotAddress: String,
     onSelect: (InputMode) -> Unit,
     onPairBluetooth: () -> Unit,
+    onSettings: () -> Unit,
 ) {
-    Column(
+    Row(
         Modifier
             .fillMaxSize()
             .background(DsColors.Background)
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .padding(horizontal = 40.dp, vertical = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(40.dp),
     ) {
-        Text("Driver Station", color = DsColors.Text, fontSize = 28.sp, fontWeight = FontWeight.Black)
-        Text("Team $teamNumber · How do you want to drive?", color = DsColors.TextDim)
-        Spacer(Modifier.height(24.dp))
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painterResource(R.drawable.powerhouse_logo),
+                contentDescription = "Team 9410 Powerhouse",
+                modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+            Text("DRIVER STATION", color = DsColors.Gold, fontWeight = FontWeight.Black, fontSize = 18.sp, letterSpacing = 4.sp)
+        }
 
-        Row(Modifier.height(180.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+            Text("How do you want to drive?", color = DsColors.TextDim)
+            Spacer(Modifier.height(10.dp))
             ModeCard(
                 title = "Controller",
-                description = "USB-C (Backbone, Kishi) or Bluetooth gamepad",
+                description = "USB-C (Backbone, Kishi) or Bluetooth",
                 statusText = controllerName ?: "No controller connected",
                 statusColor = if (controllerName != null) DsColors.Enabled else DsColors.TextDim,
                 onClick = { onSelect(InputMode.Controller) },
-                modifier = Modifier.width(280.dp).fillMaxHeight(),
             )
+            Spacer(Modifier.height(10.dp))
             ModeCard(
                 title = "Touch",
                 description = "On-screen sticks and buttons",
                 statusText = null,
                 statusColor = DsColors.TextDim,
                 onClick = { onSelect(InputMode.Touch) },
-                modifier = Modifier.width(280.dp).fillMaxHeight(),
             )
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextLink("Pair Bluetooth controller", onPairBluetooth)
+                Spacer(Modifier.weight(1f))
+                TextLink("Settings · $teamNumber · $robotAddress", onSettings)
+            }
         }
-
-        Spacer(Modifier.height(16.dp))
-        Text(
-            "Pair Bluetooth controller",
-            color = DsColors.FaceX,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onPairBluetooth)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-        )
     }
 }
 
@@ -91,35 +99,52 @@ private fun ModeCard(
     statusText: String?,
     statusColor: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
             .clip(shape)
             .background(DsColors.ControlFill)
-            .border(2.dp, DsColors.ControlOutline, shape)
-            .clickable(onClick = onClick)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .border(1.dp, DsColors.ControlOutline, shape)
+            .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, color = DsColors.Text, fontSize = 24.sp, fontWeight = FontWeight.Black)
-        Spacer(Modifier.height(6.dp))
-        Text(description, color = DsColors.TextDim, textAlign = TextAlign.Center)
-        if (statusText != null) {
-            Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).background(statusColor, CircleShape))
-                Spacer(Modifier.width(6.dp))
-                Text(statusText, color = statusColor, fontWeight = FontWeight.Medium, maxLines = 1)
+        // Gold edge, like the logo's lightning bolt
+        Box(Modifier.width(6.dp).height(84.dp).background(DsColors.Gold))
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(title, color = DsColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(description, color = DsColors.TextDim, fontSize = 13.sp)
+            if (statusText != null) {
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(statusColor, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(statusText, color = statusColor, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                }
             }
         }
+        Text("›", color = DsColors.Gold, fontSize = 32.sp, modifier = Modifier.padding(end = 16.dp))
     }
 }
 
-@Preview(widthDp = 800, heightDp = 360)
+@Composable
+private fun TextLink(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        color = DsColors.Gold,
+        fontWeight = FontWeight.Bold,
+        fontSize = 13.sp,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 8.dp),
+    )
+}
+
+@Preview(widthDp = 860, heightDp = 390)
 @Composable
 private fun ModeSelectScreenPreview() {
-    DriverStationTheme { ModeSelectScreen("Backbone One", 9410, {}, {}) }
+    DriverStationTheme { ModeSelectScreen("Backbone One", 9410, "10.94.10.2", {}, {}, {}) }
 }

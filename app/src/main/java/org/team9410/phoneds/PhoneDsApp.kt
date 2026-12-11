@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.team9410.phoneds.input.GamepadInput
+import org.team9410.phoneds.settings.SettingsStore
+import org.team9410.phoneds.settings.TeamSettings
 import org.team9410.phoneds.ui.InputMode
 import org.team9410.phoneds.ui.OnScreenController
 import org.team9410.phoneds.ui.UiPreviewController
@@ -21,8 +23,18 @@ class PhoneDsApp : Application() {
     var inputMode by mutableStateOf<InputMode?>(null)
         private set
 
+    // Settings screen is only opened from the menu, where the robot is disabled
+    var showSettings by mutableStateOf(false)
+        private set
+
+    private lateinit var settingsStore: SettingsStore
+    var settings by mutableStateOf(TeamSettings())
+        private set
+
     override fun onCreate() {
         super.onCreate()
+        settingsStore = SettingsStore(this)
+        settings = settingsStore.load()
         // A controller unplugging, dying or leaving Bluetooth range always disables.
         // Holding BACK + START on any controller e-stops, in either mode.
         gamepad = GamepadInput(this, onControllerLost = robot::onInputLost, onEStopCombo = robot::onEStop)
@@ -31,6 +43,21 @@ class PhoneDsApp : Application() {
     fun selectMode(mode: InputMode) {
         robot.onDisable()
         inputMode = mode
+    }
+
+    fun openSettings() {
+        robot.onDisable()
+        showSettings = true
+    }
+
+    fun closeSettings() {
+        showSettings = false
+    }
+
+    fun saveSettings(new: TeamSettings) {
+        settingsStore.save(new)
+        settings = new
+        showSettings = false
     }
 
     // Back to the menu always disables first

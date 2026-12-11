@@ -10,5 +10,4 @@ data class RobotStatus(
     val batteryVolts: Float? = null,
     // Was connected, then replies stopped. Makes the border flash amber.
     val connectionLost: Boolean = false,
-    val teamNumber: Int = 9410,
 )

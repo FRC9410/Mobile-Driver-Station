@@ -1,11 +1,13 @@
 package org.team9410.phoneds.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,10 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.team9410.phoneds.R
+import org.team9410.phoneds.settings.LocalTeamSettings
 import org.team9410.phoneds.ui.theme.DsColors
 import java.util.Locale
 
@@ -75,7 +80,15 @@ fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modi
                     .background(DsColors.Warning.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             )
-            Text("${status.teamNumber}", color = DsColors.TextDim, fontWeight = FontWeight.Medium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painterResource(R.drawable.powerhouse_logo),
+                    contentDescription = null,
+                    modifier = Modifier.height(24.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text("${LocalTeamSettings.current.teamNumber}", color = DsColors.Gold, fontWeight = FontWeight.Black)
+            }
         }
     }
 }
