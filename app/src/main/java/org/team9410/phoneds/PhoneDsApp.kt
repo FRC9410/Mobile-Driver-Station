@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import org.team9410.phoneds.input.GamepadInput
 import org.team9410.phoneds.settings.SettingsStore
 import org.team9410.phoneds.settings.TeamSettings
@@ -36,7 +37,7 @@ class PhoneDsApp : Application() {
         super.onCreate()
         settingsStore = SettingsStore(this)
         settings = settingsStore.load()
-        DsColors.Accent = settings.accent.color
+        DsColors.Accent = Color(settings.accent)
         // A controller unplugging, dying or leaving Bluetooth range always disables.
         // Holding BACK + START on any controller e-stops, in either mode.
         gamepad = GamepadInput(this, onControllerLost = robot::onInputLost, onEStopCombo = robot::onEStop)
@@ -59,7 +60,7 @@ class PhoneDsApp : Application() {
     fun saveSettings(new: TeamSettings) {
         settingsStore.save(new)
         settings = new
-        DsColors.Accent = new.accent.color
+        DsColors.Accent = Color(new.accent)
         showSettings = false
     }
 

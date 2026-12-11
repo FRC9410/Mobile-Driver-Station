@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,11 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +29,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,7 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.protocol.RobotAddress
 import org.team9410.phoneds.settings.TeamSettings
-import org.team9410.phoneds.ui.theme.AccentColor
+import org.team9410.phoneds.ui.controls.ColorPicker
+import org.team9410.phoneds.ui.theme.luminance
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 import org.team9410.phoneds.ui.theme.DsColors
 
@@ -60,16 +59,16 @@ fun SettingsScreen(
     var teamText by remember { mutableStateOf(current.teamNumber.toString()) }
     var useCustom by remember { mutableStateOf(current.customAddress != null) }
     var addressText by remember { mutableStateOf(current.customAddress ?: "") }
-    var accent by remember { mutableStateOf(current.accent) }
+    var accent by remember { mutableIntStateOf(current.accent) }
 
     val team = teamText.toIntOrNull()?.takeIf(RobotAddress::isValidTeam)
     val addressOk = !useCustom || RobotAddress.isValidIpv4(addressText)
     val canSave = team != null && addressOk
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = accent.color,
-        focusedLabelColor = accent.color,
-        cursorColor = accent.color,
+        focusedBorderColor = Color(accent),
+        focusedLabelColor = Color(accent),
+        cursorColor = Color(accent),
         unfocusedTextColor = DsColors.Text,
         focusedTextColor = DsColors.Text,
     )
@@ -87,7 +86,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "‹ Back",
-                    color = accent.color,
+                    color = Color(accent),
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
@@ -123,7 +122,7 @@ fun SettingsScreen(
                 Switch(
                     checked = useCustom,
                     onCheckedChange = { useCustom = it },
-                    colors = SwitchDefaults.colors(checkedTrackColor = accent.color, checkedThumbColor = DsColors.Background),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Color(accent), checkedThumbColor = DsColors.Background),
                 )
             }
 
@@ -142,12 +141,8 @@ fun SettingsScreen(
                 )
             }
 
-            Text("Color", color = DsColors.Text, fontWeight = FontWeight.Medium)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AccentColor.entries.forEach { option ->
-                    ColorSwatch(option, selected = option == accent, onClick = { accent = option })
-                }
-            }
+            Text("Accent color", color = DsColors.Text, fontWeight = FontWeight.Medium)
+            ColorPicker(accent, onChange = { accent = it }, modifier = Modifier.fillMaxWidth())
 
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -172,29 +167,16 @@ fun SettingsScreen(
                         }
                     },
                     enabled = canSave,
-                    colors = ButtonDefaults.buttonColors(containerColor = accent.color, contentColor = DsColors.Background),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(accent),
+                        contentColor = if (luminance(accent) > 0.4f) Color.Black else Color.White,
+                    ),
                     modifier = Modifier.weight(1f).height(48.dp),
                 ) {
                     Text("Save", fontWeight = FontWeight.Black)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ColorSwatch(option: AccentColor, selected: Boolean, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .border(3.dp, if (selected) DsColors.Text else Color.Transparent, CircleShape)
-                .padding(5.dp)
-                .background(option.color, CircleShape)
-                .clickable(onClick = onClick),
-        )
-        Text(option.label, color = if (selected) DsColors.Text else DsColors.TextDim, fontSize = 11.sp)
     }
 }
 
