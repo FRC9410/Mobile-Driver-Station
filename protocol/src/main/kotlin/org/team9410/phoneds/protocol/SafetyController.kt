@@ -5,9 +5,10 @@ package org.team9410.phoneds.protocol
 //
 // Rules:
 //  - Enabling needs the 1 s hold, a robot that replied in the last 0.5 s with code running,
-//    a live UI, and no e-stop.
+//    a live UI, window focus, and no e-stop.
 //  - While enabled, any of these disables: driver disable, robot replies stop for 0.5 s,
-//    robot code stops, controller lost, app hidden, UI frozen 250 ms, send loop stalled 100 ms.
+//    robot code stops, controller lost, app hidden, focus lost, UI frozen 250 ms, send loop stalled 100 ms.
+//  - Getting focus back never re-enables.
 //  - E-stop wins over everything and stays until the 5 s clear, which only goes back to Disabled.
 //
 // All methods are synchronized: the UI, gamepad and send threads all call in.
@@ -21,6 +22,7 @@ enum class DisableReason(val label: String) {
     ConnectionLost("Connection lost"),
     ControllerLost("Controller lost"),
     AppHidden("App left"),
+    FocusLost("App lost focus"),
     UiFrozen("App froze"),
     SendStalled("Packets stalled"),
     RobotEStopped("Robot e-stopped"),
@@ -46,6 +48,8 @@ class SafetyController(
     private var link = LinkSnapshot()
     private var lastTickNanos: Long? = null
     private var lastUiNanos: Long? = null
+    // False until Android says the window has focus
+    private var hasFocus = false
     private var published = SafetyStatus()
 
     @Synchronized
@@ -99,6 +103,20 @@ class SafetyController(
         disable(DisableReason.AppHidden, nowNanos)
     }
 
+    // Something covered the app (notification shade, call screen, system dialog)
+    @Synchronized
+    fun focusLost(nowNanos: Long) {
+        hasFocus = false
+        disable(DisableReason.FocusLost, nowNanos)
+    }
+
+    // Only allows enabling again. Never enables by itself.
+    @Synchronized
+    fun focusGained(nowNanos: Long) {
+        hasFocus = true
+        publish(nowNanos)
+    }
+
     // Called by the send loop every 20 ms, just before building the packet
     @Synchronized
     fun tick(nowNanos: Long, link: LinkSnapshot): SafetyCommand {
@@ -142,6 +160,7 @@ class SafetyController(
         !link.connected -> DisableReason.NoRobot
         !link.robotCodeRunning -> DisableReason.NoCode
         uiFrozen(nowNanos) -> DisableReason.UiFrozen
+        !hasFocus -> DisableReason.FocusLost
         else -> null
     }
 

@@ -131,6 +131,19 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
+    // Notification shade, call screen or a system dialog took focus: disable. Getting it back never re-enables.
+    // A heads-up notification banner doesn't take focus.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            app.robot.safety.focusGained(System.nanoTime())
+            // The system bars come back after the shade closes
+            hideSystemBars()
+        } else {
+            app.robot.safety.focusLost(System.nanoTime())
+        }
+    }
+
     // When the last app screen leaves, the app disables and lets go of every control
     override fun onStop() {
         super.onStop()

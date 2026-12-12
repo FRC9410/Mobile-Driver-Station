@@ -13,9 +13,10 @@ class SafetyControllerTest {
     private val ms = 1_000_000L
     private val good = LinkSnapshot(connected = true, robotCodeRunning = true, batteryVolts = 12f)
 
-    // A controller that is connected, ticking and has a live UI at time t
+    // A controller that is connected, ticking, focused and has a live UI at time t
     private fun ready(t: Long = 0): SafetyController {
         val s = SafetyController()
+        s.focusGained(t)
         s.uiHeartbeat(t)
         s.tick(t, good)
         return s
@@ -173,6 +174,51 @@ class SafetyControllerTest {
     }
 
     @Test
+    fun focusLostDisablesAndRegainingDoesNotEnable() {
+        val s = ready()
+        s.requestEnable(0)
+        s.focusLost(10 * ms)
+        assertFalse(s.tick(20 * ms, good).enabled)
+        assertEquals(DisableReason.FocusLost, s.status().reason)
+        s.focusGained(30 * ms)
+        assertFalse(s.run(30 * ms, 1000 * ms).enabled)
+        assertEquals(SafetyState.Disabled, s.status().state)
+        // Enabling still needs its own request
+        assertTrue(s.requestEnable(1000 * ms))
+    }
+
+    @Test
+    fun cantEnableBeforeFirstFocus() {
+        val s = SafetyController()
+        s.uiHeartbeat(0)
+        s.tick(0, good)
+        assertEquals(DisableReason.FocusLost, s.status().cantEnable)
+        assertFalse(s.requestEnable(1 * ms))
+        s.focusGained(2 * ms)
+        assertNull(s.status().cantEnable)
+        assertTrue(s.requestEnable(3 * ms))
+    }
+
+    @Test
+    fun cantEnableWhileUnfocused() {
+        val s = ready()
+        s.focusLost(0)
+        s.run(0, 500 * ms)
+        assertEquals(DisableReason.FocusLost, s.status().cantEnable)
+        assertFalse(s.requestEnable(500 * ms))
+    }
+
+    @Test
+    fun focusLostKeepsEStop() {
+        val s = ready()
+        s.eStop(0)
+        s.focusLost(10 * ms)
+        s.focusGained(20 * ms)
+        assertTrue(s.tick(30 * ms, good).eStop)
+        assertEquals(SafetyState.EStopped, s.status().state)
+    }
+
+    @Test
     fun linkStoppedDisablesAndGapIsNotAStall() {
         val s = ready()
         s.requestEnable(0)
@@ -235,6 +281,7 @@ class SafetyControllerTest {
     fun onChangeReportsTransitions() {
         val seen = mutableListOf<SafetyState>()
         val s = SafetyController { seen += it.state }
+        s.focusGained(0)
         s.uiHeartbeat(0)
         s.tick(0, good)
         s.requestEnable(1 * ms)
