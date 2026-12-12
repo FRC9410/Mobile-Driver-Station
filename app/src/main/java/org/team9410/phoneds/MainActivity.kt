@@ -17,6 +17,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -68,6 +69,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             DriverStationTheme {
                 val robot = app.robot
+                // Keep the screen on while the robot is replying, so the phone doesn't sleep mid-drive
+                val connected = app.link.connected
+                LaunchedEffect(connected) {
+                    if (connected) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
                 CompositionLocalProvider(LocalTeamSettings provides app.settings) {
                     when {
                         app.showSettings -> SettingsScreen(
