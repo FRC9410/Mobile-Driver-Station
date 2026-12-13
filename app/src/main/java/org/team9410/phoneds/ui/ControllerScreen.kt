@@ -24,11 +24,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.team9410.phoneds.protocol.AllianceStation
 import org.team9410.phoneds.protocol.DpadDirection
 import org.team9410.phoneds.protocol.StickPosition
 import org.team9410.phoneds.protocol.XboxButton
 import org.team9410.phoneds.protocol.XboxInput
 import org.team9410.phoneds.ui.controls.IndicatorChip
+import org.team9410.phoneds.ui.controls.StationChooser
 import org.team9410.phoneds.ui.controls.StickIndicator
 import org.team9410.phoneds.ui.controls.TriggerBar
 import org.team9410.phoneds.ui.theme.DriverStationTheme
@@ -45,6 +47,8 @@ fun ControllerScreen(
     status: RobotStatus,
     controllerName: String?,
     input: XboxInput,
+    alliance: AllianceStation,
+    onAlliance: (AllianceStation) -> Unit,
     onEnableHeld: () -> Unit,
     onClearEStop: () -> Unit,
     onDisable: () -> Unit,
@@ -64,6 +68,13 @@ fun ControllerScreen(
                 ) {
                     ControllerBadge(controllerName)
                 }
+                Spacer(Modifier.height(8.dp))
+                StationChooser(
+                    alliance,
+                    available = status.mode != RobotMode.Enabled,
+                    onSelect = onAlliance,
+                    modifier = Modifier.fillMaxWidth().height(ChipHeight + 4.dp),
+                )
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     ControllerView(input)
                 }
@@ -173,6 +184,7 @@ private fun ControllerScreenPreview() {
             RobotStatus(),
             "Backbone One",
             XboxInput(leftY = -0.7f, rightX = 0.5f, rightTrigger = 0.6f, buttons = setOf(XboxButton.A), pov = 90),
+            AllianceStation.Red1, {},
             {}, {}, {}, {}, {},
         )
     }

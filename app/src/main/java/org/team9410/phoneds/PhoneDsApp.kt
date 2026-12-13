@@ -10,6 +10,7 @@ import org.team9410.phoneds.net.DsConnection
 import org.team9410.phoneds.protocol.AllianceStation
 import org.team9410.phoneds.protocol.JoystickState
 import org.team9410.phoneds.protocol.LinkSnapshot
+import org.team9410.phoneds.protocol.SafetyState
 import org.team9410.phoneds.settings.SettingsStore
 import org.team9410.phoneds.settings.TeamSettings
 import org.team9410.phoneds.ui.InputMode
@@ -124,9 +125,9 @@ class PhoneDsApp : Application() {
         if (linkRunning) connection.start(new.robotAddress)
     }
 
-    // From the menu's station chooser. The robot is always disabled on the menu.
+    // From the station chooser. Refused while enabled: changing sides flips which way the robot drives.
     fun selectAlliance(station: AllianceStation) {
-        robot.onDisable()
+        if (robot.safetyStatus.state == SafetyState.Enabled) return
         val new = settings.copy(alliance = station)
         settingsStore.save(new)
         settings = new
