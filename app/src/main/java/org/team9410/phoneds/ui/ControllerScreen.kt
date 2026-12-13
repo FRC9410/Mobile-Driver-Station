@@ -84,10 +84,11 @@ fun ControllerScreen(
     }
 }
 
-// A small picture of the controller that mirrors what the real one is doing
+// A small picture of the controller that mirrors what the real one is doing.
+// Sits at the bottom so the top row (LT) stays clear of the camera cutout on the left edge.
 @Composable
 private fun ControllerView(input: XboxInput) {
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         // Middle row is: stick, D-pad, ABXY, stick. Each diamond is 3 * 0.3 = 0.9 stick widths.
         val byWidth = (maxWidth - ClusterGap * 3) / 3.8f
         val byHeight = maxHeight - ChipHeight - ClusterGap * 2
