@@ -2,6 +2,9 @@ package org.team9410.phoneds.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.R
 import org.team9410.phoneds.protocol.ControllerName
+import org.team9410.phoneds.protocol.BatteryState
+import org.team9410.phoneds.protocol.BatteryLevel
 import org.team9410.phoneds.settings.LocalTeamSettings
 import org.team9410.phoneds.ui.theme.DsColors
 import java.util.Locale
@@ -52,11 +57,7 @@ fun StatusBar(
             StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
             StatusLight(status.codeRunning, "Code")
             if (showController) ControllerLight(controllerName)
-            Text(
-                status.batteryVolts?.let { String.format(Locale.US, "%.1f V", it) } ?: "-- V",
-                color = DsColors.Text,
-                fontWeight = FontWeight.Medium,
-            )
+            BatteryGauge(status.batteryVolts)
         }
         Text(
             modeLabel(status.mode),
@@ -119,6 +120,41 @@ private fun StatusLight(on: Boolean, label: String) {
         )
         Spacer(Modifier.width(6.dp))
         Text(label, color = DsColors.Text)
+    }
+}
+
+// Battery icon that fills up to BatteryLevel.FULL_VOLTS (13.5 V), with the voltage next to it
+@Composable
+private fun BatteryGauge(volts: Float?) {
+    val color = when (volts?.let(BatteryLevel::state)) {
+        null -> DsColors.TextDim
+        BatteryState.Good -> DsColors.Enabled
+        BatteryState.Low -> DsColors.Warning
+        BatteryState.Critical -> DsColors.EStop
+    }
+    val shape = RoundedCornerShape(3.dp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(width = 24.dp, height = 12.dp)
+                .border(1.5.dp, color, shape)
+                .padding(2.dp),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(volts?.let(BatteryLevel::fraction) ?: 0f)
+                    .background(color, RoundedCornerShape(1.dp)),
+            )
+        }
+        // Battery tip
+        Box(Modifier.size(width = 2.dp, height = 6.dp).background(color, RoundedCornerShape(topEnd = 1.dp, bottomEnd = 1.dp)))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            volts?.let { String.format(Locale.US, "%.1f V", it) } ?: "-- V",
+            color = DsColors.Text,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 
