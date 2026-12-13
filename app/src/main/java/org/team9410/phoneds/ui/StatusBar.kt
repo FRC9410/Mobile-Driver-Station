@@ -51,12 +51,12 @@ fun StatusBar(
         ) {
             StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
             StatusLight(status.codeRunning, "Code")
+            if (showController) ControllerLight(controllerName)
             Text(
                 status.batteryVolts?.let { String.format(Locale.US, "%.1f V", it) } ?: "-- V",
                 color = DsColors.Text,
                 fontWeight = FontWeight.Medium,
             )
-            if (showController) ControllerLight(controllerName)
         }
         Text(
             modeLabel(status.mode),
