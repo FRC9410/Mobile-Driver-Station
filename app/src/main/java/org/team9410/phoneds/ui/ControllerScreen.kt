@@ -17,11 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.protocol.AllianceStation
 import org.team9410.phoneds.protocol.DpadDirection
 import org.team9410.phoneds.protocol.StickPosition
@@ -59,23 +57,15 @@ fun ControllerScreen(
 
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
+                // Left half for now; the right half is kept free for an auto chooser later
                 StationChooser(
                     alliance,
                     available = status.mode != RobotMode.Enabled,
                     onSelect = onAlliance,
-                    modifier = Modifier.fillMaxWidth().height(ChipHeight + 4.dp),
+                    modifier = Modifier.fillMaxWidth(0.5f),
                 )
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.BottomCenter) {
                     ControllerView(input)
-                }
-                if (controllerName != null) {
-                    Text(
-                        "Hold BACK + START to e-stop",
-                        color = DsColors.TextDim,
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
                 }
             }
 
@@ -84,7 +74,12 @@ fun ControllerScreen(
                 DisableButton(onDisable, Modifier.fillMaxWidth().weight(1f))
             }
 
-            StopButton(status.mode, onEStop, Modifier.width(stopWidth).fillMaxHeight())
+            StopButton(
+                status.mode,
+                onEStop,
+                Modifier.width(stopWidth).fillMaxHeight(),
+                hint = if (controllerName != null) "or hold\nBACK + START" else null,
+            )
         }
     }
 }

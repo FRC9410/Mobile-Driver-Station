@@ -49,18 +49,6 @@ fun StatusBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Going back to the menu always disables first
-            Text(
-                "MENU",
-                color = DsColors.Text,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(DsColors.ControlFill)
-                    .clickable(onClick = onMenu)
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-            )
             StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
             StatusLight(status.codeRunning, "Code")
             Text(
@@ -96,7 +84,15 @@ fun StatusBar(
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // The team number is the menu button. Going back to the menu always disables first.
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(DsColors.ControlFill)
+                    .clickable(onClick = onMenu)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 val team = LocalTeamSettings.current
                 if (team.isPowerhouse) {
                     Image(
@@ -107,6 +103,7 @@ fun StatusBar(
                     Spacer(Modifier.width(6.dp))
                 }
                 Text("${team.teamNumber}", color = DsColors.Accent, fontWeight = FontWeight.Black)
+                Text("  ‹ MENU", color = DsColors.TextDim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

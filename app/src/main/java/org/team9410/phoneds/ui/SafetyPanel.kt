@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,7 +67,7 @@ fun SafetyPanel(
 // The pieces below are shared with the controller screen, which lays them out differently
 
 @Composable
-fun StopButton(mode: RobotMode, onEStop: () -> Unit, modifier: Modifier = Modifier) {
+fun StopButton(mode: RobotMode, onEStop: () -> Unit, modifier: Modifier = Modifier, hint: String? = null) {
     ActOnTouchButton(
         label = if (mode == RobotMode.EStopped) "E-STOPPED" else "STOP",
         color = DsColors.EStop,
@@ -74,6 +75,7 @@ fun StopButton(mode: RobotMode, onEStop: () -> Unit, modifier: Modifier = Modifi
         fontSizeSp = if (mode == RobotMode.EStopped) 18 else 40,
         onTouch = onEStop,
         modifier = modifier,
+        hint = hint,
     )
 }
 
@@ -127,6 +129,8 @@ private fun ActOnTouchButton(
     modifier: Modifier = Modifier,
     filled: Boolean = false,
     fontSizeSp: Int = 16,
+    // Small text along the bottom edge
+    hint: String? = null,
 ) {
     val currentOnTouch by rememberUpdatedState(onTouch)
     val haptic = LocalHapticFeedback.current
@@ -153,5 +157,15 @@ private fun ActOnTouchButton(
             textAlign = TextAlign.Center,
             maxLines = 3,
         )
+        if (hint != null) {
+            Text(
+                hint,
+                color = DsColors.Text.copy(alpha = 0.85f),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 10.dp),
+            )
+        }
     }
 }
