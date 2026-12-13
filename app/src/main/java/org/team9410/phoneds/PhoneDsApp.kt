@@ -17,7 +17,7 @@ import org.team9410.phoneds.ui.theme.DsColors
 
 // Lives as long as the app process, so state like e-stop survives the activity being recreated.
 class PhoneDsApp : Application() {
-    val robot = RobotController()
+    val robot = RobotController(robotEStopped = { link.robotEStopped })
     val onScreenController = OnScreenController()
     lateinit var gamepad: GamepadInput
         private set
@@ -53,6 +53,7 @@ class PhoneDsApp : Application() {
             joystick = ::currentJoystick,
             controllerMode = { inputMode == InputMode.Controller },
             safety = robot.safety,
+            reboot = robot.reboot,
             onStatus = { link = it },
         )
     }

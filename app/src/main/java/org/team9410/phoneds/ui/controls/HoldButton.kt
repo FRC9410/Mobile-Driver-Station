@@ -32,6 +32,7 @@ import org.team9410.phoneds.ui.theme.DsColors
 
 const val ENABLE_HOLD_NANOS = 1_000_000_000L
 const val CLEAR_ESTOP_HOLD_NANOS = 5_000_000_000L
+const val REBOOT_HOLD_NANOS = 2_000_000_000L
 
 // Fires only after a continuous hold of holdNanos (1 s for ENABLE, 5 s to clear e-stop). Releasing early cancels.
 // Timed with frame timestamps, so a frozen UI can't fire it and the phone's animation speed setting can't shorten it.

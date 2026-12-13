@@ -21,7 +21,7 @@ data class RobotStatus(
 )
 
 // Mode from the SafetyController, lights and battery from the robot's replies
-fun robotStatus(safety: SafetyStatus, link: LinkSnapshot) = RobotStatus(
+fun robotStatus(safety: SafetyStatus, link: LinkSnapshot, rebooting: Boolean = false) = RobotStatus(
     mode = when (safety.state) {
         SafetyState.Disabled -> RobotMode.Disabled
         SafetyState.Enabled -> RobotMode.Enabled
@@ -31,7 +31,11 @@ fun robotStatus(safety: SafetyStatus, link: LinkSnapshot) = RobotStatus(
     codeRunning = link.robotCodeRunning,
     batteryVolts = link.batteryVolts,
     connectionLost = link.connectionLost,
-    // Why it disabled on its own, else why ENABLE won't work
-    note = if (safety.state == SafetyState.Disabled) (safety.reason ?: safety.cantEnable)?.label else null,
+    // Rebooting, else why it disabled on its own, else why ENABLE won't work
+    note = when {
+        safety.state != SafetyState.Disabled -> null
+        rebooting -> "Rebooting roboRIO"
+        else -> (safety.reason ?: safety.cantEnable)?.label
+    },
     canEnable = safety.cantEnable == null,
 )

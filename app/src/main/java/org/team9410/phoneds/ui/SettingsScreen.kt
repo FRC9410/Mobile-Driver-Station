@@ -54,6 +54,8 @@ import org.team9410.phoneds.protocol.RobotAddress
 import org.team9410.phoneds.settings.Connection
 import org.team9410.phoneds.settings.TeamSettings
 import org.team9410.phoneds.ui.controls.ColorPicker
+import org.team9410.phoneds.ui.controls.HoldButton
+import org.team9410.phoneds.ui.controls.REBOOT_HOLD_NANOS
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 import org.team9410.phoneds.ui.theme.DsColors
 import org.team9410.phoneds.ui.theme.luminance
@@ -64,6 +66,9 @@ fun SettingsScreen(
     current: TeamSettings,
     onSave: (TeamSettings) -> Unit,
     onBack: () -> Unit,
+    robotConnected: Boolean = false,
+    rebooting: Boolean = false,
+    onReboot: () -> Unit = {},
 ) {
     var teamText by remember { mutableStateOf(current.teamNumber.toString()) }
     var connection by remember { mutableStateOf(current.connection) }
@@ -110,6 +115,8 @@ fun SettingsScreen(
                 TabChip("Team", tab == SettingsTab.Team, Color(accent), hasError = !canSave) { tab = SettingsTab.Team }
                 Spacer(Modifier.width(8.dp))
                 TabChip("Theme", tab == SettingsTab.Theme, Color(accent)) { tab = SettingsTab.Theme }
+                Spacer(Modifier.width(8.dp))
+                TabChip("Robot", tab == SettingsTab.Robot, Color(accent)) { tab = SettingsTab.Robot }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -156,6 +163,7 @@ fun SettingsScreen(
                         }
                     }
                     SettingsTab.Theme -> ColorPicker(accent, onChange = { accent = it }, modifier = Modifier.fillMaxWidth())
+                    SettingsTab.Robot -> RobotTab(robotConnected, rebooting, Color(accent), onReboot)
                 }
             }
 
@@ -195,7 +203,32 @@ fun SettingsScreen(
     }
 }
 
-private enum class SettingsTab { Team, Theme }
+private enum class SettingsTab { Team, Theme, Robot }
+
+// The robot is always disabled here (Settings is only opened from the menu)
+@Composable
+private fun RobotTab(connected: Boolean, rebooting: Boolean, accent: Color, onReboot: () -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            when {
+                rebooting -> "Rebooting roboRIO. Robot code is back in about a minute."
+                connected -> "Connected. Rebooting clears a roboRIO e-stop and restarts robot code."
+                else -> "Not connected to a robot."
+            },
+            color = DsColors.TextDim,
+        )
+        Spacer(Modifier.height(12.dp))
+        HoldButton(
+            available = connected && !rebooting,
+            label = if (rebooting) "REBOOTING…" else "REBOOT ROBORIO",
+            hint = if (connected && !rebooting) "Hold 2 s" else null,
+            holdNanos = REBOOT_HOLD_NANOS,
+            accent = accent,
+            onHoldComplete = onReboot,
+            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp),
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

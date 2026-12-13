@@ -81,6 +81,9 @@ class MainActivity : ComponentActivity() {
                             current = app.settings,
                             onSave = app::saveSettings,
                             onBack = app::closeSettings,
+                            robotConnected = app.link.connected,
+                            rebooting = robot.rebooting,
+                            onReboot = robot::onRebootRoboRio,
                         )
                         app.inputMode == null -> ModeSelectScreen(
                             controllerName = app.gamepad.controllerName,
@@ -91,7 +94,7 @@ class MainActivity : ComponentActivity() {
                             onSettings = app::openSettings,
                         )
                         app.inputMode == InputMode.Controller -> ControllerScreen(
-                            status = robotStatus(robot.safetyStatus, app.link),
+                            status = robotStatus(robot.safetyStatus, app.link, robot.rebooting),
                             controllerName = app.gamepad.controllerName,
                             input = app.gamepad.input,
                             onEnableHeld = robot::onEnableHeld,
@@ -101,7 +104,7 @@ class MainActivity : ComponentActivity() {
                             onMenu = app::openMenu,
                         )
                         else -> DriverStationScreen(
-                            status = robotStatus(robot.safetyStatus, app.link),
+                            status = robotStatus(robot.safetyStatus, app.link, robot.rebooting),
                             controller = app.onScreenController,
                             onEnableHeld = robot::onEnableHeld,
                             onClearEStop = robot::onClearEStop,
