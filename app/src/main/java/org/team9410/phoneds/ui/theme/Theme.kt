@@ -32,6 +32,10 @@ object DsColors {
     // Orange, not gold, so a warning never looks like team branding
     val Warning = Color(0xFFFF8A00)
 
+    // Station chooser on the menu
+    val AllianceRed = Color(0xFFC62828)
+    val AllianceBlue = Color(0xFF1E6FD9)
+
     // Face button letters, muted so STOP is the only big red thing on screen
     val FaceA = Color(0xFF6CCF7F)
     val FaceB = Color(0xFFE57373)

@@ -88,7 +88,9 @@ class MainActivity : ComponentActivity() {
                         app.inputMode == null -> ModeSelectScreen(
                             controllerName = app.gamepad.controllerName,
                             teamNumber = app.settings.teamNumber,
-                            connectionText = "${app.settings.connectionSummary} · ${app.settings.alliance.label}",
+                            connectionText = app.settings.connectionSummary,
+                            alliance = app.settings.alliance,
+                            onAlliance = app::selectAlliance,
                             onSelect = app::selectMode,
                             onPairBluetooth = ::openBluetoothSettings,
                             onSettings = app::openSettings,

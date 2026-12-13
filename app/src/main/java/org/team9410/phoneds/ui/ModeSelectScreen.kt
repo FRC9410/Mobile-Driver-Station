@@ -28,11 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.R
+import org.team9410.phoneds.protocol.AllianceStation
 import org.team9410.phoneds.settings.POWERHOUSE_TEAM
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 import org.team9410.phoneds.ui.theme.DsColors
@@ -45,6 +45,8 @@ fun ModeSelectScreen(
     controllerName: String?,
     teamNumber: Int,
     connectionText: String,
+    alliance: AllianceStation,
+    onAlliance: (AllianceStation) -> Unit,
     onSelect: (InputMode) -> Unit,
     onPairBluetooth: () -> Unit,
     onSettings: () -> Unit,
@@ -74,12 +76,7 @@ fun ModeSelectScreen(
         }
 
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-            Text(
-                "How do you want to drive?",
-                color = DsColors.TextDim,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            StationChooser(alliance, onAlliance)
             Spacer(Modifier.height(10.dp))
             ModeCard(
                 title = "Controller",
@@ -150,6 +147,40 @@ private fun ModeCard(
     }
 }
 
+// Which side and station the robot is on. Robot code reads it as the alliance.
+@Composable
+private fun StationChooser(selected: AllianceStation, onSelect: (AllianceStation) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text("Station", color = DsColors.TextDim, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(10.dp))
+        AllianceStation.entries.forEach { station ->
+            val red = station.wire < AllianceStation.Blue1.wire
+            val color = if (red) DsColors.AllianceRed else DsColors.AllianceBlue
+            val isSelected = station == selected
+            val shape = RoundedCornerShape(10.dp)
+            Box(
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 3.dp)
+                    .clip(shape)
+                    .background(if (isSelected) color else DsColors.ControlFill)
+                    .border(1.5.dp, color, shape)
+                    .clickable { onSelect(station) }
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    station.label,
+                    color = if (isSelected) Color.White else DsColors.Text,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun PillButton(text: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
@@ -195,5 +226,5 @@ private fun SettingsButton(teamNumber: Int, connectionText: String, onClick: () 
 @Preview(widthDp = 860, heightDp = 390)
 @Composable
 private fun ModeSelectScreenPreview() {
-    DriverStationTheme { ModeSelectScreen(null, 9410, "10.94.10.2", {}, {}, {}) }
+    DriverStationTheme { ModeSelectScreen(null, 9410, "10.94.10.2", AllianceStation.Red1, {}, {}, {}, {}) }
 }

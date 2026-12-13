@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import org.team9410.phoneds.input.GamepadInput
 import org.team9410.phoneds.net.DsConnection
+import org.team9410.phoneds.protocol.AllianceStation
 import org.team9410.phoneds.protocol.JoystickState
 import org.team9410.phoneds.protocol.LinkSnapshot
 import org.team9410.phoneds.settings.SettingsStore
@@ -121,6 +122,14 @@ class PhoneDsApp : Application() {
         DsColors.Accent = Color(new.accent)
         showSettings = false
         if (linkRunning) connection.start(new.robotAddress)
+    }
+
+    // From the menu's station chooser. The robot is always disabled on the menu.
+    fun selectAlliance(station: AllianceStation) {
+        robot.onDisable()
+        val new = settings.copy(alliance = station)
+        settingsStore.save(new)
+        settings = new
     }
 
     // Back to the menu always disables first
