@@ -13,7 +13,8 @@ class LinkPacketTest {
         eStop: Boolean = false,
         date: Boolean = false,
         joystick: JoystickState? = null,
-    ) = LinkPacket.build(3, SafetyCommand(enabled, eStop), joystick, JoystickState(axes = listOf(0.3f)), date, Instant.EPOCH, "UTC")
+        reboot: Boolean = false,
+    ) = LinkPacket.build(3, SafetyCommand(enabled, eStop), joystick, JoystickState(axes = listOf(0.3f)), date, Instant.EPOCH, "UTC", reboot)
 
     @Test
     fun followsTheCommand() {
@@ -41,5 +42,13 @@ class LinkPacketTest {
     fun dateOnlyWhenAsked() {
         assertEquals(emptyList<Int>(), SimStyleDecoder.read(packet(date = false).encode()).otherTagIds)
         assertEquals(listOf(0x0f, 0x10), SimStyleDecoder.read(packet(date = true).encode()).otherTagIds)
+    }
+
+    @Test
+    fun rebootOnlyWhenNotEnabled() {
+        assertFalse(packet().rebootRoboRio)
+        assertTrue(packet(reboot = true).rebootRoboRio)
+        assertTrue(packet(eStop = true, reboot = true).rebootRoboRio)
+        assertFalse(packet(enabled = true, reboot = true).rebootRoboRio)
     }
 }

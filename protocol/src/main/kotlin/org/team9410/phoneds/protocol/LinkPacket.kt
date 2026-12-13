@@ -13,12 +13,15 @@ object LinkPacket {
         dateRequested: Boolean,
         now: Instant,
         timeZone: String,
+        // From RoboRioReboot. Dropped on an enabled packet.
+        rebootRoboRio: Boolean = false,
     ): ControlPacket = ControlPacket(
         sequence = sequence,
         eStop = command.eStop,
         // E-stop always wins, even if a bug ever asked for both
         enabled = command.enabled && !command.eStop,
         joysticks = listOf(joystick, heartbeat),
+        rebootRoboRio = rebootRoboRio && !command.enabled,
         dateTime = if (dateRequested) now else null,
         timeZone = if (dateRequested) timeZone else null,
     )
