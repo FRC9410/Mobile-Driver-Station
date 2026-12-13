@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.team9410.phoneds.protocol.RestartKind
 import org.team9410.phoneds.protocol.RobotAddress
 import org.team9410.phoneds.settings.Connection
 import org.team9410.phoneds.settings.TeamSettings
@@ -67,8 +68,9 @@ fun SettingsScreen(
     onSave: (TeamSettings) -> Unit,
     onBack: () -> Unit,
     robotConnected: Boolean = false,
-    rebooting: Boolean = false,
+    restarting: RestartKind? = null,
     onReboot: () -> Unit = {},
+    onRestartCode: () -> Unit = {},
 ) {
     var teamText by remember { mutableStateOf(current.teamNumber.toString()) }
     var connection by remember { mutableStateOf(current.connection) }
@@ -163,7 +165,7 @@ fun SettingsScreen(
                         }
                     }
                     SettingsTab.Theme -> ColorPicker(accent, onChange = { accent = it }, modifier = Modifier.fillMaxWidth())
-                    SettingsTab.Robot -> RobotTab(robotConnected, rebooting, Color(accent), onReboot)
+                    SettingsTab.Robot -> RobotTab(robotConnected, restarting, Color(accent), onReboot, onRestartCode)
                 }
             }
 
@@ -207,26 +209,45 @@ private enum class SettingsTab { Team, Theme, Robot }
 
 // The robot is always disabled here (Settings is only opened from the menu)
 @Composable
-private fun RobotTab(connected: Boolean, rebooting: Boolean, accent: Color, onReboot: () -> Unit) {
+private fun RobotTab(
+    connected: Boolean,
+    restarting: RestartKind?,
+    accent: Color,
+    onReboot: () -> Unit,
+    onRestartCode: () -> Unit,
+) {
+    val available = connected && restarting == null
     Column(Modifier.fillMaxWidth()) {
         Text(
             when {
-                rebooting -> "Rebooting roboRIO. Robot code is back in about a minute."
-                connected -> "Connected. Rebooting clears a roboRIO e-stop and restarts robot code."
+                restarting == RestartKind.RebootRoboRio -> "Rebooting roboRIO. Robot code is back in about a minute."
+                restarting == RestartKind.RestartCode -> "Restarting robot code. Back in a few seconds."
+                connected -> "Restarting code reloads the robot program. Rebooting also clears a roboRIO e-stop."
                 else -> "Not connected to a robot."
             },
             color = DsColors.TextDim,
         )
         Spacer(Modifier.height(12.dp))
-        HoldButton(
-            available = connected && !rebooting,
-            label = if (rebooting) "REBOOTING…" else "REBOOT ROBORIO",
-            hint = if (connected && !rebooting) "Hold 2 s" else null,
-            holdNanos = REBOOT_HOLD_NANOS,
-            accent = accent,
-            onHoldComplete = onReboot,
-            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp),
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HoldButton(
+                available = available,
+                label = if (restarting == RestartKind.RestartCode) "RESTARTING…" else "RESTART CODE",
+                hint = if (available) "Hold 2 s" else null,
+                holdNanos = REBOOT_HOLD_NANOS,
+                accent = accent,
+                onHoldComplete = onRestartCode,
+                modifier = Modifier.weight(1f).widthIn(max = 300.dp).height(56.dp),
+            )
+            HoldButton(
+                available = available,
+                label = if (restarting == RestartKind.RebootRoboRio) "REBOOTING…" else "REBOOT ROBORIO",
+                hint = if (available) "Hold 2 s" else null,
+                holdNanos = REBOOT_HOLD_NANOS,
+                accent = accent,
+                onHoldComplete = onReboot,
+                modifier = Modifier.weight(1f).widthIn(max = 300.dp).height(56.dp),
+            )
+        }
     }
 }
 

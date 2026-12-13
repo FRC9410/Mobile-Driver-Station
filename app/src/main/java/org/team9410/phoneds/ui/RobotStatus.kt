@@ -1,6 +1,7 @@
 package org.team9410.phoneds.ui
 
 import org.team9410.phoneds.protocol.LinkSnapshot
+import org.team9410.phoneds.protocol.RestartKind
 import org.team9410.phoneds.protocol.SafetyState
 import org.team9410.phoneds.protocol.SafetyStatus
 
@@ -21,7 +22,7 @@ data class RobotStatus(
 )
 
 // Mode from the SafetyController, lights and battery from the robot's replies
-fun robotStatus(safety: SafetyStatus, link: LinkSnapshot, rebooting: Boolean = false) = RobotStatus(
+fun robotStatus(safety: SafetyStatus, link: LinkSnapshot, restarting: RestartKind? = null) = RobotStatus(
     mode = when (safety.state) {
         SafetyState.Disabled -> RobotMode.Disabled
         SafetyState.Enabled -> RobotMode.Enabled
@@ -31,10 +32,10 @@ fun robotStatus(safety: SafetyStatus, link: LinkSnapshot, rebooting: Boolean = f
     codeRunning = link.robotCodeRunning,
     batteryVolts = link.batteryVolts,
     connectionLost = link.connectionLost,
-    // Rebooting, else why it disabled on its own, else why ENABLE won't work
+    // Restarting, else why it disabled on its own, else why ENABLE won't work
     note = when {
         safety.state != SafetyState.Disabled -> null
-        rebooting -> "Rebooting roboRIO"
+        restarting != null -> restarting.busyLabel
         else -> (safety.reason ?: safety.cantEnable)?.label
     },
     canEnable = safety.cantEnable == null,

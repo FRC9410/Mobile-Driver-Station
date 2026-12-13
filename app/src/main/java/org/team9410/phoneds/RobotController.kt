@@ -6,7 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.team9410.phoneds.protocol.DisableReason
-import org.team9410.phoneds.protocol.RoboRioReboot
+import org.team9410.phoneds.protocol.RestartKind
+import org.team9410.phoneds.protocol.RobotRestart
 import org.team9410.phoneds.protocol.SafetyController
 import org.team9410.phoneds.protocol.SafetyState
 import org.team9410.phoneds.protocol.SafetyStatus
@@ -24,11 +25,11 @@ class RobotController(
 
     val safety = SafetyController { status -> mainHandler.post { safetyStatus = status } }
 
-    // True from a reboot request until robot code is back
-    var rebooting by mutableStateOf(false)
+    // Which restart is in progress (reboot or restart code), null when none
+    var restarting by mutableStateOf<RestartKind?>(null)
         private set
 
-    val reboot = RoboRioReboot { value -> mainHandler.post { rebooting = value } }
+    val restart = RobotRestart { value -> mainHandler.post { restarting = value } }
 
     private fun now() = System.nanoTime()
 
@@ -48,11 +49,16 @@ class RobotController(
     // A roboRIO stays e-stopped until it reboots, so ask it to if it says it's e-stopped.
     fun onClearEStop() {
         safety.clearEStop(now())
-        if (robotEStopped()) reboot.request(now())
+        if (robotEStopped()) restart.request(now(), RestartKind.RebootRoboRio)
     }
 
     // Settings' reboot button. Never while enabled.
-    fun onRebootRoboRio() {
-        if (safety.status().state != SafetyState.Enabled) reboot.request(now())
+    fun onRebootRoboRio() = requestRestart(RestartKind.RebootRoboRio)
+
+    // Settings' restart code button. Never while enabled.
+    fun onRestartCode() = requestRestart(RestartKind.RestartCode)
+
+    private fun requestRestart(kind: RestartKind) {
+        if (safety.status().state != SafetyState.Enabled) restart.request(now(), kind)
     }
 }

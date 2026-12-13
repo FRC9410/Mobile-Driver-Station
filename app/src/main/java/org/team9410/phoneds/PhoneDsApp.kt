@@ -56,7 +56,7 @@ class PhoneDsApp : Application() {
             controllerMode = { inputMode == InputMode.Controller },
             alliance = { settings.alliance },
             safety = robot.safety,
-            reboot = robot.reboot,
+            restart = robot.restart,
             onStatus = { link = it },
         )
     }

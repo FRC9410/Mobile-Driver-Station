@@ -13,8 +13,8 @@ class LinkPacketTest {
         eStop: Boolean = false,
         date: Boolean = false,
         joystick: JoystickState? = null,
-        reboot: Boolean = false,
-    ) = LinkPacket.build(3, SafetyCommand(enabled, eStop), joystick, JoystickState(axes = listOf(0.3f)), date, Instant.EPOCH, "UTC", reboot)
+        restart: RestartKind? = null,
+    ) = LinkPacket.build(3, SafetyCommand(enabled, eStop), joystick, JoystickState(axes = listOf(0.3f)), date, Instant.EPOCH, "UTC", restart)
 
     @Test
     fun followsTheCommand() {
@@ -45,11 +45,16 @@ class LinkPacketTest {
     }
 
     @Test
-    fun rebootOnlyWhenNotEnabled() {
+    fun restartRequestsOnlyWhenNotEnabled() {
         assertFalse(packet().rebootRoboRio)
-        assertTrue(packet(reboot = true).rebootRoboRio)
-        assertTrue(packet(eStop = true, reboot = true).rebootRoboRio)
-        assertFalse(packet(enabled = true, reboot = true).rebootRoboRio)
+        assertFalse(packet().restartCode)
+        assertTrue(packet(restart = RestartKind.RebootRoboRio).rebootRoboRio)
+        assertFalse(packet(restart = RestartKind.RebootRoboRio).restartCode)
+        assertTrue(packet(restart = RestartKind.RestartCode).restartCode)
+        assertFalse(packet(restart = RestartKind.RestartCode).rebootRoboRio)
+        assertTrue(packet(eStop = true, restart = RestartKind.RebootRoboRio).rebootRoboRio)
+        assertFalse(packet(enabled = true, restart = RestartKind.RebootRoboRio).rebootRoboRio)
+        assertFalse(packet(enabled = true, restart = RestartKind.RestartCode).restartCode)
     }
 
     @Test

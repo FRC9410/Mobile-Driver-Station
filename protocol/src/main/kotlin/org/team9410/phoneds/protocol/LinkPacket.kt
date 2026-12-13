@@ -13,8 +13,8 @@ object LinkPacket {
         dateRequested: Boolean,
         now: Instant,
         timeZone: String,
-        // From RoboRioReboot. Dropped on an enabled packet.
-        rebootRoboRio: Boolean = false,
+        // From RobotRestart. Dropped on an enabled packet.
+        restart: RestartKind? = null,
         alliance: AllianceStation = AllianceStation.Red1,
     ): ControlPacket = ControlPacket(
         sequence = sequence,
@@ -22,7 +22,8 @@ object LinkPacket {
         // E-stop always wins, even if a bug ever asked for both
         enabled = command.enabled && !command.eStop,
         joysticks = listOf(joystick, heartbeat),
-        rebootRoboRio = rebootRoboRio && !command.enabled,
+        rebootRoboRio = restart == RestartKind.RebootRoboRio && !command.enabled,
+        restartCode = restart == RestartKind.RestartCode && !command.enabled,
         alliance = alliance,
         dateTime = if (dateRequested) now else null,
         timeZone = if (dateRequested) timeZone else null,

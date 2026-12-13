@@ -17,7 +17,7 @@ import org.team9410.phoneds.protocol.JoystickState
 import org.team9410.phoneds.protocol.LinkHealth
 import org.team9410.phoneds.protocol.LinkPacket
 import org.team9410.phoneds.protocol.LinkSnapshot
-import org.team9410.phoneds.protocol.RoboRioReboot
+import org.team9410.phoneds.protocol.RobotRestart
 import org.team9410.phoneds.protocol.SafetyController
 import org.team9410.phoneds.protocol.SequenceCounter
 import org.team9410.phoneds.protocol.StatusPacket
@@ -45,8 +45,8 @@ class DsConnection(
     private val alliance: () -> AllianceStation,
     // Decides enable and e-stop for every packet
     private val safety: SafetyController,
-    // Sets the reboot request bit for a few packets when asked
-    private val reboot: RoboRioReboot,
+    // Sets the reboot or restart code request bit for a few packets when asked
+    private val restart: RobotRestart,
     // Called on the main thread when what we know about the robot changes
     private val onStatus: (LinkSnapshot) -> Unit,
 ) {
@@ -154,7 +154,7 @@ class DsConnection(
             val snapshot = health.snapshot(now)
             // Ticks even with no socket, so the watchdogs keep running
             val command = safety.tick(now, snapshot)
-            reboot.update(now, snapshot)
+            restart.update(now, snapshot)
 
             val target = address
             val s = socket.get()
@@ -167,7 +167,7 @@ class DsConnection(
                     dateRequested = snapshot.dateRequested,
                     now = Instant.now(),
                     timeZone = timeZone,
-                    rebootRoboRio = reboot.nextBit(command.enabled),
+                    restart = restart.nextBit(command.enabled),
                     alliance = alliance(),
                 ).encode()
                 try {
