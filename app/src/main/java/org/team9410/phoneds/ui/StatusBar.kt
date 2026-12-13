@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -21,16 +22,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.R
+import org.team9410.phoneds.protocol.ControllerName
 import org.team9410.phoneds.settings.LocalTeamSettings
 import org.team9410.phoneds.ui.theme.DsColors
 import java.util.Locale
 
 @Composable
-fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modifier, sidePadding: Dp = 12.dp) {
+fun StatusBar(
+    status: RobotStatus,
+    onMenu: () -> Unit,
+    modifier: Modifier = Modifier,
+    sidePadding: Dp = 12.dp,
+    // Controller screen only: which controller is connected (null = none)
+    showController: Boolean = false,
+    controllerName: String? = null,
+) {
     // A Box, not a Row, so the state label sits in the true center no matter how wide the sides are
     Box(modifier.background(DsColors.Bar).padding(horizontal = sidePadding)) {
         Row(
@@ -57,6 +68,7 @@ fun StatusBar(status: RobotStatus, onMenu: () -> Unit, modifier: Modifier = Modi
                 color = DsColors.Text,
                 fontWeight = FontWeight.Medium,
             )
+            if (showController) ControllerLight(controllerName)
         }
         Text(
             modeLabel(status.mode),
@@ -110,6 +122,22 @@ private fun StatusLight(on: Boolean, label: String) {
         )
         Spacer(Modifier.width(6.dp))
         Text(label, color = DsColors.Text)
+    }
+}
+
+// Green with the controller's name, or amber when none is connected
+@Composable
+private fun ControllerLight(name: String?) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).background(if (name != null) DsColors.Enabled else DsColors.Warning, CircleShape))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            name?.let(ControllerName::short) ?: "No controller",
+            color = if (name != null) DsColors.Text else DsColors.Warning,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 150.dp),
+        )
     }
 }
 

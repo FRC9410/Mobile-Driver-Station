@@ -41,6 +41,8 @@ val Gap = 8.dp
 fun DsFrame(
     status: RobotStatus,
     onMenu: () -> Unit,
+    showController: Boolean = false,
+    controllerName: String? = null,
     content: @Composable BoxWithConstraintsScope.() -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -72,6 +74,8 @@ fun DsFrame(
                 onMenu,
                 Modifier.fillMaxWidth().height(36.dp),
                 sidePadding = maxOf(12.dp, corner * 0.5f),
+                showController = showController,
+                controllerName = controllerName,
             )
             // Thin gold line under the status bar, from the logo's lightning bolt
             Box(Modifier.fillMaxWidth().height(2.dp).background(DsColors.Accent.copy(alpha = 0.6f)))
