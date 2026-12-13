@@ -15,6 +15,7 @@ object LinkPacket {
         timeZone: String,
         // From RoboRioReboot. Dropped on an enabled packet.
         rebootRoboRio: Boolean = false,
+        alliance: AllianceStation = AllianceStation.Red1,
     ): ControlPacket = ControlPacket(
         sequence = sequence,
         eStop = command.eStop,
@@ -22,6 +23,7 @@ object LinkPacket {
         enabled = command.enabled && !command.eStop,
         joysticks = listOf(joystick, heartbeat),
         rebootRoboRio = rebootRoboRio && !command.enabled,
+        alliance = alliance,
         dateTime = if (dateRequested) now else null,
         timeZone = if (dateRequested) timeZone else null,
     )

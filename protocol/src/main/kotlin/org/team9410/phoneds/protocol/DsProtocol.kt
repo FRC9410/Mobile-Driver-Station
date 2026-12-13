@@ -45,9 +45,9 @@ enum class RobotMode(val bits: Int) {
     Autonomous(2),
 }
 
-enum class AllianceStation(val wire: Int) {
-    Red1(0), Red2(1), Red3(2),
-    Blue1(3), Blue2(4), Blue3(5),
+enum class AllianceStation(val wire: Int, val label: String) {
+    Red1(0, "Red 1"), Red2(1, "Red 2"), Red3(2, "Red 3"),
+    Blue1(3, "Blue 1"), Blue2(4, "Blue 2"), Blue3(5, "Blue 3"),
 }
 
 object Axis {

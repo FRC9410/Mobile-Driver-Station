@@ -52,6 +52,7 @@ class PhoneDsApp : Application() {
             this,
             joystick = ::currentJoystick,
             controllerMode = { inputMode == InputMode.Controller },
+            alliance = { settings.alliance },
             safety = robot.safety,
             reboot = robot.reboot,
             onStatus = { link = it },

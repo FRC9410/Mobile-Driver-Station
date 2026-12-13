@@ -51,4 +51,12 @@ class LinkPacketTest {
         assertTrue(packet(eStop = true, reboot = true).rebootRoboRio)
         assertFalse(packet(enabled = true, reboot = true).rebootRoboRio)
     }
+
+    @Test
+    fun sendsTheChosenAlliance() {
+        val red = LinkPacket.build(0, SafetyCommand(false, false), null, null, false, Instant.EPOCH, "UTC")
+        assertEquals(AllianceStation.Red1.wire, SimStyleDecoder.read(red.encode()).allianceWire)
+        val blue = LinkPacket.build(0, SafetyCommand(false, false), null, null, false, Instant.EPOCH, "UTC", alliance = AllianceStation.Blue2)
+        assertEquals(AllianceStation.Blue2.wire, SimStyleDecoder.read(blue.encode()).allianceWire)
+    }
 }

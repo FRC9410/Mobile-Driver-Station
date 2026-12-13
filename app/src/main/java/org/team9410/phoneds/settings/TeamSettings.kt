@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
+import org.team9410.phoneds.protocol.AllianceStation
 import org.team9410.phoneds.protocol.RobotAddress
 import org.team9410.phoneds.ui.theme.PowerhouseGold
 
@@ -26,6 +27,8 @@ data class TeamSettings(
     val customAddress: String? = null,
     // Accent color as ARGB, e.g. 0xFFEFCC3C (Powerhouse gold)
     val accent: Int = DEFAULT_ACCENT,
+    // Which side the robot is on. Sent in every packet; robot code reads it as the alliance.
+    val alliance: AllianceStation = AllianceStation.Red1,
 ) {
     val robotAddress: String get() = when (connection) {
         Connection.RobotRadio -> RobotAddress.forTeam(teamNumber)
@@ -64,6 +67,8 @@ class SettingsStore(context: Context) {
             connection = connection,
             customAddress = address,
             accent = prefs.getInt(KEY_ACCENT_ARGB, DEFAULT_ACCENT),
+            alliance = AllianceStation.entries.firstOrNull { it.name == prefs.getString(KEY_ALLIANCE, null) }
+                ?: AllianceStation.Red1,
         )
     }
 
@@ -73,6 +78,7 @@ class SettingsStore(context: Context) {
             putString(KEY_CONNECTION, settings.connection.name)
             if (settings.customAddress == null) remove(KEY_ADDRESS) else putString(KEY_ADDRESS, settings.customAddress)
             putInt(KEY_ACCENT_ARGB, settings.accent)
+            putString(KEY_ALLIANCE, settings.alliance.name)
             remove(KEY_OLD_ACCENT_PRESET)
         }
     }
@@ -82,6 +88,7 @@ class SettingsStore(context: Context) {
         const val KEY_CONNECTION = "connection"
         const val KEY_ADDRESS = "custom_address"
         const val KEY_ACCENT_ARGB = "accent_argb"
+        const val KEY_ALLIANCE = "alliance"
         const val KEY_OLD_ACCENT_PRESET = "accent_color"
     }
 }

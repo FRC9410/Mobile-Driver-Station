@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.team9410.phoneds.protocol.AllianceStation
 import org.team9410.phoneds.protocol.RobotAddress
 import org.team9410.phoneds.settings.Connection
 import org.team9410.phoneds.settings.TeamSettings
@@ -74,6 +75,7 @@ fun SettingsScreen(
     var connection by remember { mutableStateOf(current.connection) }
     var addressText by remember { mutableStateOf(current.customAddress ?: "") }
     var accent by remember { mutableIntStateOf(current.accent) }
+    var alliance by remember { mutableStateOf(current.alliance) }
 
     val team = teamText.toIntOrNull()?.takeIf(RobotAddress::isValidTeam)
     val addressOk = !connection.needsAddress || RobotAddress.isValidIpv4(addressText)
@@ -125,22 +127,25 @@ fun SettingsScreen(
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
                 when (tab) {
                     SettingsTab.Team -> Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        OutlinedTextField(
-                            value = teamText,
-                            onValueChange = { teamText = it.filter(Char::isDigit).take(5) },
-                            label = { Text("Team number") },
-                            singleLine = true,
-                            isError = team == null,
-                            supportingText = {
-                                Text(
-                                    if (team != null) RobotAddress.forTeam(team) else "Enter 1 to ${RobotAddress.MAX_TEAM}",
-                                    color = if (team != null) DsColors.TextDim else DsColors.EStop,
-                                )
-                            },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            colors = fieldColors,
-                            modifier = Modifier.weight(1f),
-                        )
+                        Column(Modifier.weight(1f)) {
+                            OutlinedTextField(
+                                value = teamText,
+                                onValueChange = { teamText = it.filter(Char::isDigit).take(5) },
+                                label = { Text("Team number") },
+                                singleLine = true,
+                                isError = team == null,
+                                supportingText = {
+                                    Text(
+                                        if (team != null) RobotAddress.forTeam(team) else "Enter 1 to ${RobotAddress.MAX_TEAM}",
+                                        color = if (team != null) DsColors.TextDim else DsColors.EStop,
+                                    )
+                                },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                colors = fieldColors,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            AllianceDropdown(alliance, onSelect = { alliance = it }, colors = fieldColors)
+                        }
 
                         Column(Modifier.weight(1f)) {
                             ConnectionDropdown(connection, onSelect = { connection = it }, colors = fieldColors)
@@ -177,6 +182,7 @@ fun SettingsScreen(
                         connection = defaults.connection
                         addressText = ""
                         accent = defaults.accent
+                        alliance = defaults.alliance
                     },
                     border = BorderStroke(1.5.dp, DsColors.ControlOutline),
                     modifier = Modifier.weight(1f).height(44.dp),
@@ -186,7 +192,7 @@ fun SettingsScreen(
                 Button(
                     onClick = {
                         if (team != null && addressOk) {
-                            onSave(TeamSettings(team, connection, if (connection.needsAddress) addressText.trim() else null, accent))
+                            onSave(TeamSettings(team, connection, if (connection.needsAddress) addressText.trim() else null, accent, alliance))
                         }
                     },
                     enabled = canSave,
@@ -247,6 +253,35 @@ private fun ConnectionDropdown(selected: Connection, onSelect: (Connection) -> U
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Connection.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.label) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+// Robot code reads this as the alliance (red or blue side) and station
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AllianceDropdown(selected: AllianceStation, onSelect: (AllianceStation) -> Unit, colors: TextFieldColors) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = selected.label,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Alliance station") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            colors = colors,
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            AllianceStation.entries.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.label) },
                     onClick = {

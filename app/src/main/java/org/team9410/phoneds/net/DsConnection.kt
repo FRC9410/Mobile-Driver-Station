@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import org.team9410.phoneds.protocol.AllianceStation
 import org.team9410.phoneds.protocol.DsProtocol
 import org.team9410.phoneds.protocol.Heartbeat
 import org.team9410.phoneds.protocol.JoystickState
@@ -40,6 +41,8 @@ class DsConnection(
     private val joystick: () -> JoystickState?,
     // True on the controller screen. Sent in the heartbeat so demo-mode robots only cap touch driving.
     private val controllerMode: () -> Boolean,
+    // Read on the send thread every tick
+    private val alliance: () -> AllianceStation,
     // Decides enable and e-stop for every packet
     private val safety: SafetyController,
     // Sets the reboot request bit for a few packets when asked
@@ -165,6 +168,7 @@ class DsConnection(
                     now = Instant.now(),
                     timeZone = timeZone,
                     rebootRoboRio = reboot.nextBit(command.enabled),
+                    alliance = alliance(),
                 ).encode()
                 try {
                     s.send(DatagramPacket(bytes, bytes.size, target, DsProtocol.ROBOT_PORT))
