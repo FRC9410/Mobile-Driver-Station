@@ -16,6 +16,9 @@ Plug in a controller or use the on-screen sticks, hold ENABLE, and drive.
 > [!WARNING]
 > **Demos only.** Never use this app at a competition or on an FMS field. Use the official driver station there.
 
+> [!NOTE]
+> **Tested with:** the WPILib simulator and a roboRIO (FRC 2026 control system). Real-roboRIO testing is in progress; see [TESTING.md](TESTING.md). Not tested with Systemcore (2027).
+
 ## Contents
 
 - [What it does](#what-it-does)
