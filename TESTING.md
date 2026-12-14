@@ -38,36 +38,37 @@ Run the on-blocks list before every new app version touches a real robot, and th
 | 11 | Volume up while enabled | E-stops (then clear and reboot) | | |
 | 12 | Hold BACK + START while enabled | E-stops (then clear and reboot) | | |
 | 13 | Settings → Robot, hold REBOOT ROBORIO 2 s | roboRIO reboots | | |
-| 14 | Force-stop the app while driving | Wheels stop; how fast? | | s |
-| 15 | Turn off the phone's Wi-Fi while driving | Wheels stop; how fast? | | s |
-| 16 | Turn off the robot radio while driving | Wheels stop; how fast? | | s |
-| 17 | Lock the screen with the power button | Robot disables | | |
-| 18 | Have someone call the phone | Robot disables | | |
-| 19 | Pull down the notification shade | Robot disables | | |
-| 20 | Turn off the controller while driving | Robot disables | | |
-| 21 | Touch mode: drive with the on-screen sticks | Works | | |
-| 22 | 15 minutes of continuous driving | No dropouts; note phone battery and heat | | |
+| 14 | Settings → Robot, hold RESTART CODE 2 s | Status shows "Restarting robot code"; robot code drops and comes back without a roboRIO reboot; how long? | | s |
+| 15 | Force-stop the app while driving | Wheels stop; how fast? | | s |
+| 16 | Turn off the phone's Wi-Fi while driving | Wheels stop; how fast? | | s |
+| 17 | Turn off the robot radio while driving | Wheels stop; how fast? | | s |
+| 18 | Lock the screen with the power button | Robot disables | | |
+| 19 | Have someone call the phone | Robot disables | | |
+| 20 | Pull down the notification shade | Robot disables | | |
+| 21 | Turn off the controller while driving | Robot disables | | |
+| 22 | Touch mode: drive with the on-screen sticks | Works | | |
+| 23 | 15 minutes of continuous driving | No dropouts; note phone battery and heat | | |
 
 ## Demo mode only (`DEMO_MODE = true`)
 
 | # | Test | Expected | Pass? | Notes |
 |---|---|---|---|---|
-| 23 | Enable from a laptop DS (no phone) | Enables, but nothing moves | | |
-| 24 | Touch mode, full stick | Speed capped (check wheel speed in logs) | | |
-| 25 | Controller mode, full stick | Normal speed | | |
-| 26 | Intake, eject, shooter from the controller | All work | | |
-| 27 | Force-stop the app while running a mechanism | Mechanism and drive stop within 0.5 s | | |
-| 28 | After a guard trip, reopen the app and re-enable | Works again only after disable + enable | | |
-| 29 | Robot console / log | Shows "DemoGuard: phone heartbeat lost" for each trip | | |
+| 24 | Enable from a laptop DS (no phone) | Enables, but nothing moves | | |
+| 25 | Touch mode, full stick | Speed capped (check wheel speed in logs) | | |
+| 26 | Controller mode, full stick | Normal speed | | |
+| 27 | Intake, eject, shooter from the controller | All work | | |
+| 28 | Force-stop the app while running a mechanism | Mechanism and drive stop within 0.5 s | | |
+| 29 | After a guard trip, reopen the app and re-enable | Works again only after disable + enable | | |
+| 30 | Robot console / log | Shows "DemoGuard: phone heartbeat lost" for each trip | | |
 
 ## On the floor (empty room, after blocks pass)
 
 | # | Test | Expected | Pass? | Notes |
 |---|---|---|---|---|
-| 30 | Test STOP once with the robot on the ground | E-stops | | |
-| 31 | Walk 10 m away while driving | Still smooth; stops if the link drops | | |
-| 32 | Walk behind a wall or crowd | Same | | |
-| 33 | Hand the phone to someone new, explain STOP and volume buttons in under a minute | They can use it | | |
+| 31 | Test STOP once with the robot on the ground | E-stops | | |
+| 32 | Walk 10 m away while driving | Still smooth; stops if the link drops | | |
+| 33 | Walk behind a wall or crowd | Same | | |
+| 34 | Hand the phone to someone new, explain STOP and volume buttons in under a minute | They can use it | | |
 
 ## Problems found
 
