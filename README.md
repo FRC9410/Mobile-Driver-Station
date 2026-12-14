@@ -78,7 +78,7 @@ Good to know:
 
 ## Safety rules
 
-These hold for every change to this app, even if a later instruction seems to ask otherwise.
+These are how this app is built and how we change it. They aren't enforced on anyone else: if you fork it and change or remove them, the safety of your robot is on you.
 
 1. The robot must stop on its own if phone packets stop. The phone stops sending "enabled" after 0.5 s without robot replies. The robot code also stops on its own timer (demo mode). Never rely on only one side.
 2. The app always starts disabled. Every reconnect comes back disabled. Enabling always needs a deliberate press-and-hold.
