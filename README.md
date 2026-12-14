@@ -4,14 +4,6 @@ An Android app from FRC Team 9410 that drives a robot from a phone, for **outrea
 
 > **Demos only.** Never use this app at a competition or on an FMS field. Use the official driver station there.
 
-![Touch driving screen](docs/images/touch.png)
-
-| Menu | Controller mode |
-| --- | --- |
-| ![Menu](docs/images/menu.png) | ![Controller mode](docs/images/controller.png) |
-| **Settings: team and connection** | **Settings: theme** |
-| ![Team settings](docs/images/settings-team.png) | ![Theme settings](docs/images/settings-theme.png) |
-
 ## What it does
 
 - **Two ways to drive:** a USB-C or Bluetooth controller (Xbox, PlayStation, Backbone-style), or on-screen sticks and buttons. Robot code sees an Xbox controller on joystick port 0.
