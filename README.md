@@ -13,7 +13,7 @@ Plug in a controller or use the on-screen sticks, hold ENABLE, and drive.
 
 </div>
 
-> [!Disclaimer]
+> [!Warning]
 > **Demos only.** Never use this app at a competition or on an FMS field. Use the official driver station there.
 
 > [!NOTE]
