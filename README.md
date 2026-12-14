@@ -125,18 +125,4 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 The last one installs on a phone connected with USB debugging. On Windows use `gradlew.bat` and set `JAVA_HOME` to Android Studio's `jbr` folder.
 
-### Protocol items still to verify
-
-The packet layout comes from community docs (frcture, ds-rs) and WPILib's own sim decoder (`halsim_ds_socket` in allwpilib v2026.2.1), not from FIRST or NI. Checked items match the sim; the rest stay open until a packet capture from the official driver station or a real roboRIO confirms them.
-
-- [x] Button byte order past 8 buttons: big-endian, button 1 is bit 0 of the last byte.
-- [x] Axis scaling: `round(v * 127)` for v ≥ 0, `round(v * 128)` for v < 0, clamped (inverse of the sim's decoder).
-- [x] Joystick tags have no slot number; the robot fills slots in tag order.
-- [x] The DS keeps TCP port 1740 open (the sim's GUI driver station stays on without it).
-- [ ] How the official DS sends an empty slot. We send an empty tag (size 1), which the sim reads as "reset this slot".
-- [ ] Whether the official DS always sends 6 joystick tags. We do, so no slot keeps a stale value.
-- [ ] Request byte: the sim only counts the DS as attached if a bit in `0xF0` is set. We send `0x10`; confirm the real value.
-- [ ] Date tag (0x0f) and time zone tag (0x10) layout. The sim ignores both; only a real roboRIO checks them.
-- [ ] Status reply on a real roboRIO: trace byte bits and battery scaling. The sim always reports 12.0 V.
-- [ ] How long a real roboRIO waits after the last packet before disabling. The sim disables after 100 ms by default.
-- [ ] Whether `comm version` is ever anything other than `0x01` (2027 control system).
+The packet layout comes from community docs and WPILib's sim decoder, not from FIRST or NI. What still needs a real roboRIO to confirm is in [TESTING.md](TESTING.md#protocol-checks).

@@ -70,6 +70,21 @@ Run the on-blocks list before every new app version touches a real robot, and th
 | 33 | Walk behind a wall or crowd | Same | | |
 | 34 | Hand the phone to someone new, explain STOP and volume buttons in under a minute | They can use it | | |
 
+## Protocol checks
+
+The packet layout comes from community docs (frcture, ds-rs) and WPILib's sim decoder (`halsim_ds_socket` in allwpilib v2026.2.1), not from FIRST or NI. Checked items match the sim. Tick the rest off as a real roboRIO (or a Wireshark capture of the official driver station) confirms them.
+
+- [x] Button byte order past 8 buttons: big-endian, button 1 is bit 0 of the last byte.
+- [x] Axis scaling: `round(v * 127)` for v ≥ 0, `round(v * 128)` for v < 0, clamped.
+- [x] Joystick tags have no slot number; the robot fills slots in tag order.
+- [x] The DS keeps TCP port 1740 open.
+- [ ] Request byte `0x10` makes the roboRIO count the phone as a driver station. Confirmed if test 3 enables.
+- [ ] Six joystick tags, empty slots sent as a size-1 tag. Confirmed if test 4 has no stuck or jumping inputs. The official DS's own format needs a capture.
+- [ ] Status reply: battery scaling and trace byte. Compare the app's voltage with a multimeter or the robot's log; Code turns green only with robot code running.
+- [ ] How long the roboRIO waits after the last packet before disabling (sim: 100 ms). Tests 15–17 give the time.
+- [ ] Date tag (`0x0f`) and time zone tag (`0x10`) layout. Check the roboRIO's log timestamps; a capture confirms the format.
+- [ ] Whether `comm version` is ever anything other than `0x01` (2027 Systemcore only).
+
 ## Problems found
 
 -
