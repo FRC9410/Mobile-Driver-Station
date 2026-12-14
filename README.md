@@ -1,8 +1,32 @@
+<div align="center">
+
+<img src="branding/9410-powerhouse-logo_full-color_transparent.svg" alt="Team 9410 Powerhouse logo" width="160">
+
 # Powerhouse Driver Station
 
-An Android app from FRC Team 9410 that drives a robot from a phone, for **outreach demos**. Plug in a controller or use the on-screen sticks, hold ENABLE, and drive.
+**Drive an FRC robot from an Android phone, for outreach demos.**<br>
+Plug in a controller or use the on-screen sticks, hold ENABLE, and drive.
 
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
+![FRC](https://img.shields.io/badge/FRC-Team%209410-0066B3)
+
+</div>
+
+> [!WARNING]
 > **Demos only.** Never use this app at a competition or on an FMS field. Use the official driver station there.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [How enabling works](#how-enabling-works)
+- [Getting started](#getting-started)
+  - [Using it with your robot code](#using-it-with-your-robot-code)
+  - [Demo mode (robot side)](#demo-mode-robot-side)
+  - [Testing against the WPILib simulator](#testing-against-the-wpilib-simulator)
+- [Safety rules](#safety-rules)
+- [Development](#development)
+- [Robot testing checklist](TESTING.md)
 
 ![Touch driving screen](docs/images/touch.png)
 
@@ -51,7 +75,8 @@ The phone also keeps a TCP connection open on port 1740, like the official drive
 3. **Connect:** join the robot's Wi-Fi. **Robot** and **Code** turn green.
 4. **Drive:** pick Controller or Touch, then hold **ENABLE**.
 
-The first time it opens, Android 17 asks to let the app reach devices on your local network. Tap **Allow**.
+> [!TIP]
+> The first time it opens, Android 17 asks to let the app reach devices on your local network. Tap **Allow**.
 
 ### Using it with your robot code
 
@@ -71,14 +96,14 @@ The reference version is in `Robot-Code/2026-ROBOT-SIM-TESTING`, package `frc.ro
 4. On the phone (same Wi-Fi), set **Settings → Connect to → Simulator on a laptop** to that IP.
 5. **Robot** and **Code** turn green (the sim always reports 12.0 V). Hold ENABLE and drive.
 
-Good to know:
-
-- The Sim GUI runs its own driver station until a real one connects on TCP port 1740. Until then it overwrites joystick 0 with empty data every frame, which makes held buttons flicker. The phone keeps this connection open for you.
-- The sim disables the robot after 100 ms with no packet, and phone Wi-Fi can hiccup longer than that. Raise it in `build.gradle` with `wpi.sim.envVar("DS_TIMEOUT_MS", "500")`.
+> [!NOTE]
+> - The Sim GUI runs its own driver station until a real one connects on TCP port 1740. Until then it overwrites joystick 0 with empty data every frame, which makes held buttons flicker. The phone keeps this connection open for you.
+> - The sim disables the robot after 100 ms with no packet, and phone Wi-Fi can hiccup longer than that. Raise it in `build.gradle` with `wpi.sim.envVar("DS_TIMEOUT_MS", "500")`.
 
 ## Safety rules
 
-These are how this app is built and how we change it. They aren't enforced on anyone else: if you fork it and change or remove them, the safety of your robot is on you.
+> [!IMPORTANT]
+> These are how this app is built and how we change it. They aren't enforced on anyone else: if you fork it and change or remove them, the safety of your robot is on you.
 
 1. The robot must stop on its own if phone packets stop. The phone stops sending "enabled" after 0.5 s without robot replies. The robot code also stops on its own timer (demo mode). Never rely on only one side.
 2. The app always starts disabled. Every reconnect comes back disabled. Enabling always needs a deliberate press-and-hold.
@@ -94,7 +119,17 @@ Also:
 - Never add a timeout longer than 0.5 s anywhere in the stop path.
 - Never change `SafetyController` behavior just to make a test pass.
 
-**The stop path, for review:** `protocol/.../SafetyController.kt` (every enable and disable rule), `LinkPacket.kt` (turns its command into the packet), `LinkHealth.kt` (the 0.5 s reply timeout) and `ControlPacket.kt` (the control byte); in the app, `RobotController.kt`, `net/DsConnection.kt` and the heartbeat and focus hook in `MainActivity.kt`.
+### The stop path, for review
+
+| Module | File | What it does |
+| --- | --- | --- |
+| `:protocol` | `SafetyController.kt` | Every enable and disable rule |
+| `:protocol` | `LinkPacket.kt` | Turns its command into the packet |
+| `:protocol` | `LinkHealth.kt` | The 0.5 s reply timeout |
+| `:protocol` | `ControlPacket.kt` | The control byte |
+| `:app` | `RobotController.kt` | The screen's handle on `SafetyController`; buttons call in here |
+| `:app` | `net/DsConnection.kt` | Sends the packets |
+| `:app` | `MainActivity.kt` | The UI heartbeat and focus hook |
 
 ## Development
 
