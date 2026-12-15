@@ -1,6 +1,8 @@
 package org.team9410.phoneds.ui.controls
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,13 +95,16 @@ fun HoldButton(
                 .fillMaxWidth(progress)
                 .background(accent.copy(alpha = 0.45f)),
         )
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
+        Column(Modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Shrinks to fit so a long label like CLEAR E-STOP isn't cut off on a narrow button
+            BasicText(
                 label,
-                color = if (available) DsColors.Text else DsColors.TextDim,
-                fontWeight = FontWeight.Black,
-                fontSize = 16.sp,
+                style = TextStyle(
+                    color = if (available) DsColors.Text else DsColors.TextDim,
+                    fontWeight = FontWeight.Black,
+                ),
                 maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp),
             )
             if (hint != null) {
                 Text(hint, color = DsColors.TextDim, fontSize = 11.sp, maxLines = 1)
