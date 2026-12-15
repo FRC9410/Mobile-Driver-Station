@@ -31,12 +31,15 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -53,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import org.team9410.phoneds.protocol.RestartKind
 import org.team9410.phoneds.protocol.RobotAddress
 import org.team9410.phoneds.settings.Connection
+import org.team9410.phoneds.settings.DRIVING_TEXT_SCALES
 import org.team9410.phoneds.settings.TeamSettings
 import org.team9410.phoneds.ui.controls.ColorPicker
 import org.team9410.phoneds.ui.controls.HoldButton
@@ -60,6 +65,7 @@ import org.team9410.phoneds.ui.controls.REBOOT_HOLD_NANOS
 import org.team9410.phoneds.ui.theme.DriverStationTheme
 import org.team9410.phoneds.ui.theme.DsColors
 import org.team9410.phoneds.ui.theme.luminance
+import kotlin.math.roundToInt
 
 // Team number and robot address. Only reachable from the menu, where the robot is always disabled.
 @Composable
@@ -76,6 +82,7 @@ fun SettingsScreen(
     var connection by remember { mutableStateOf(current.connection) }
     var addressText by remember { mutableStateOf(current.customAddress ?: "") }
     var accent by remember { mutableIntStateOf(current.accent) }
+    var textScale by remember { mutableFloatStateOf(current.drivingTextScale) }
 
     val team = teamText.toIntOrNull()?.takeIf(RobotAddress::isValidTeam)
     val addressOk = !connection.needsAddress || RobotAddress.isValidIpv4(addressText)
@@ -164,7 +171,11 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    SettingsTab.Theme -> ColorPicker(accent, onChange = { accent = it }, modifier = Modifier.fillMaxWidth())
+                    SettingsTab.Theme -> Column {
+                        ColorPicker(accent, onChange = { accent = it }, modifier = Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(16.dp))
+                        TextSizeSlider(textScale, Color(accent), onChange = { textScale = it })
+                    }
                     SettingsTab.Robot -> RobotTab(robotConnected, restarting, Color(accent), onReboot, onRestartCode)
                 }
             }
@@ -179,6 +190,7 @@ fun SettingsScreen(
                         connection = defaults.connection
                         addressText = ""
                         accent = defaults.accent
+                        textScale = defaults.drivingTextScale
                     },
                     border = BorderStroke(1.5.dp, DsColors.ControlOutline),
                     modifier = Modifier.weight(1f).height(44.dp),
@@ -188,7 +200,12 @@ fun SettingsScreen(
                 Button(
                     onClick = {
                         if (team != null && addressOk) {
-                            onSave(TeamSettings(team, connection, if (connection.needsAddress) addressText.trim() else null, accent, current.alliance))
+                            onSave(
+                                TeamSettings(
+                                    team, connection, if (connection.needsAddress) addressText.trim() else null, accent, current.alliance,
+                                    drivingTextScale = textScale,
+                                ),
+                            )
                         }
                     },
                     enabled = canSave,
@@ -203,6 +220,30 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+// Text size for the touch and controller screens, in 5% steps. The sample shows the size before saving.
+@Composable
+private fun TextSizeSlider(scale: Float, accent: Color, onChange: (Float) -> Unit) {
+    val steps = ((DRIVING_TEXT_SCALES.endInclusive - DRIVING_TEXT_SCALES.start) / 0.05f).roundToInt() - 1
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Driving screen text", color = DsColors.Text, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.weight(1f))
+        Text("${(scale * 100).roundToInt()}%", color = DsColors.TextDim)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Slider(
+            value = scale,
+            onValueChange = onChange,
+            valueRange = DRIVING_TEXT_SCALES,
+            steps = steps,
+            colors = SliderDefaults.colors(thumbColor = accent, activeTrackColor = accent),
+            modifier = Modifier.weight(1f),
+        )
+        // Fixed size so it matches the driving screens, whatever the phone's font setting is
+        Text("ENABLE", color = DsColors.Text, fontWeight = FontWeight.Black, fontSize = (16 * scale).sp / LocalDensity.current.fontScale)
+    }
+    Text("The touch and controller screens ignore the phone's font size. Big text can get cut off on small phones.", color = DsColors.TextDim, fontSize = 12.sp)
 }
 
 private enum class SettingsTab { Team, Theme, Robot }

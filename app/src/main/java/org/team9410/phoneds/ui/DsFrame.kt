@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import org.team9410.phoneds.settings.LocalTeamSettings
 import org.team9410.phoneds.ui.theme.DsColors
 
 val ShoulderHeight = 40.dp
@@ -41,7 +42,8 @@ val Gap = 8.dp
 // Shared by the touch and controller screens: state-colored border, status bar,
 // a buzz on every robot state change, and the space below for the screen's own layout.
 // The phone's font size setting is ignored here: every button has a fixed size, so bigger text
-// would only get cut off. Menus and settings still follow it.
+// would only get cut off. Settings has its own slider for these screens instead.
+// Menus and settings still follow the phone's setting.
 @Composable
 fun DsFrame(
     status: RobotStatus,
@@ -51,7 +53,8 @@ fun DsFrame(
     content: @Composable BoxWithConstraintsScope.() -> Unit,
 ) {
     val density = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+    val textScale = LocalTeamSettings.current.drivingTextScale
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = textScale)) {
         DsFrameBody(status, onMenu, showController, controllerName, content)
     }
 }

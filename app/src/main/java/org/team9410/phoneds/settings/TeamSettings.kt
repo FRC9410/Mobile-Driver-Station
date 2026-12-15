@@ -29,6 +29,8 @@ data class TeamSettings(
     val accent: Int = DEFAULT_ACCENT,
     // Which side the robot is on. Sent in every packet; robot code reads it as the alliance.
     val alliance: AllianceStation = AllianceStation.Red1,
+    // Text size on the driving screens, which ignore the phone's own font size. 1 = normal.
+    val drivingTextScale: Float = 1f,
 ) {
     val robotAddress: String get() = when (connection) {
         Connection.RobotRadio -> RobotAddress.forTeam(teamNumber)
@@ -47,6 +49,8 @@ data class TeamSettings(
     // The Powerhouse logo is only shown for team 9410
     val isPowerhouse: Boolean get() = teamNumber == POWERHOUSE_TEAM
 }
+
+val DRIVING_TEXT_SCALES = 0.8f..1.25f
 
 // Lets any screen show the team number without passing it through every function
 val LocalTeamSettings = staticCompositionLocalOf { TeamSettings() }
@@ -69,6 +73,7 @@ class SettingsStore(context: Context) {
             accent = prefs.getInt(KEY_ACCENT_ARGB, DEFAULT_ACCENT),
             alliance = AllianceStation.entries.firstOrNull { it.name == prefs.getString(KEY_ALLIANCE, null) }
                 ?: AllianceStation.Red1,
+            drivingTextScale = prefs.getFloat(KEY_TEXT_SCALE, 1f).coerceIn(DRIVING_TEXT_SCALES),
         )
     }
 
@@ -79,6 +84,7 @@ class SettingsStore(context: Context) {
             if (settings.customAddress == null) remove(KEY_ADDRESS) else putString(KEY_ADDRESS, settings.customAddress)
             putInt(KEY_ACCENT_ARGB, settings.accent)
             putString(KEY_ALLIANCE, settings.alliance.name)
+            putFloat(KEY_TEXT_SCALE, settings.drivingTextScale)
             remove(KEY_OLD_ACCENT_PRESET)
         }
     }
@@ -89,6 +95,7 @@ class SettingsStore(context: Context) {
         const val KEY_ADDRESS = "custom_address"
         const val KEY_ACCENT_ARGB = "accent_argb"
         const val KEY_ALLIANCE = "alliance"
+        const val KEY_TEXT_SCALE = "driving_text_scale"
         const val KEY_OLD_ACCENT_PRESET = "accent_color"
     }
 }
