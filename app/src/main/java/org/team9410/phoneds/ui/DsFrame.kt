@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import org.team9410.phoneds.ui.theme.DsColors
 
@@ -37,12 +40,28 @@ val Gap = 8.dp
 
 // Shared by the touch and controller screens: state-colored border, status bar,
 // a buzz on every robot state change, and the space below for the screen's own layout.
+// The phone's font size setting is ignored here: every button has a fixed size, so bigger text
+// would only get cut off. Menus and settings still follow it.
 @Composable
 fun DsFrame(
     status: RobotStatus,
     onMenu: () -> Unit,
     showController: Boolean = false,
     controllerName: String? = null,
+    content: @Composable BoxWithConstraintsScope.() -> Unit,
+) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+        DsFrameBody(status, onMenu, showController, controllerName, content)
+    }
+}
+
+@Composable
+private fun DsFrameBody(
+    status: RobotStatus,
+    onMenu: () -> Unit,
+    showController: Boolean,
+    controllerName: String?,
     content: @Composable BoxWithConstraintsScope.() -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
