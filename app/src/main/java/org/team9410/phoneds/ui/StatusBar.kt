@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,65 +48,84 @@ fun StatusBar(
     showController: Boolean = false,
     controllerName: String? = null,
 ) {
-    // A Box, not a Row, so the state label sits in the true center no matter how wide the sides are
-    Box(modifier.background(DsColors.Bar).padding(horizontal = sidePadding)) {
-        Row(
-            Modifier.align(Alignment.CenterStart),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
-            StatusLight(status.codeRunning, "Code")
-            if (showController) ControllerLight(controllerName)
-            BatteryGauge(status.batteryVolts)
-        }
-        Text(
-            modeLabel(status.mode),
-            color = modeColor(status.mode),
-            fontWeight = FontWeight.Black,
-            fontSize = 18.sp,
-            letterSpacing = 1.sp,
-            modifier = Modifier.align(Alignment.Center),
-        )
-        Row(
-            Modifier.align(Alignment.CenterEnd),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            // Why it disabled on its own, or why ENABLE won't work
-            status.note?.let { note ->
-                Text(
-                    note.uppercase(),
-                    color = DsColors.Warning,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .background(DsColors.Warning.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-            }
-            // The team number is the menu button. Going back to the menu always disables first.
+    // Sides first, then the state label in the true center. If the sides are too wide for that,
+    // the label moves into the gap between them and the controller name shortens to fit.
+    Layout(
+        content = {
             Row(
-                Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(DsColors.ControlFill)
-                    .clickable(onClick = onMenu)
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                val team = LocalTeamSettings.current
-                if (team.isPowerhouse) {
-                    Image(
-                        painterResource(R.drawable.powerhouse_logo),
-                        contentDescription = null,
-                        modifier = Modifier.height(24.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text("${team.teamNumber}", color = DsColors.Accent, fontWeight = FontWeight.Black)
-                Text("  ‹ MENU", color = DsColors.TextDim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                StatusLight(status.connected, if (status.connected) "Robot" else "No robot")
+                StatusLight(status.codeRunning, "Code")
+                if (showController) ControllerLight(controllerName, Modifier.weight(1f, fill = false))
+                BatteryGauge(status.batteryVolts)
             }
+            Text(
+                modeLabel(status.mode),
+                color = modeColor(status.mode),
+                fontWeight = FontWeight.Black,
+                fontSize = 18.sp,
+                letterSpacing = 1.sp,
+                maxLines = 1,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                // Why it disabled on its own, or why ENABLE won't work
+                status.note?.let { note ->
+                    Text(
+                        note.uppercase(),
+                        color = DsColors.Warning,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .background(DsColors.Warning.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+                // The team number is the menu button. Going back to the menu always disables first.
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(DsColors.ControlFill)
+                        .clickable(onClick = onMenu)
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val team = LocalTeamSettings.current
+                    if (team.isPowerhouse) {
+                        Image(
+                            painterResource(R.drawable.powerhouse_logo),
+                            contentDescription = null,
+                            modifier = Modifier.height(24.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text("${team.teamNumber}", color = DsColors.Accent, fontWeight = FontWeight.Black)
+                    Text("  ‹ MENU", color = DsColors.TextDim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        },
+        modifier = modifier.background(DsColors.Bar).padding(horizontal = sidePadding),
+    ) { measurables, constraints ->
+        val (leftM, modeM, rightM) = measurables
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val gap = 16.dp.roundToPx()
+        val width = constraints.maxWidth
+        val right = rightM.measure(loose)
+        val mode = modeM.measure(loose)
+        val left = leftM.measure(loose.copy(maxWidth = (width - right.width - mode.width - 2 * gap).coerceAtLeast(0)))
+        val height = maxOf(left.height, mode.height, right.height).coerceIn(constraints.minHeight, constraints.maxHeight)
+        val leftEnd = left.width + gap
+        val rightStart = width - right.width - gap
+        val modeX = ((width - mode.width) / 2).coerceIn(leftEnd, maxOf(leftEnd, rightStart - mode.width))
+        layout(width, height) {
+            left.place(0, (height - left.height) / 2)
+            mode.place(modeX, (height - mode.height) / 2)
+            right.place(width - right.width, (height - right.height) / 2)
         }
     }
 }
@@ -160,8 +180,8 @@ private fun BatteryGauge(volts: Float?) {
 
 // Green with the controller's name, or amber when none is connected
 @Composable
-private fun ControllerLight(name: String?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun ControllerLight(name: String?, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).background(if (name != null) DsColors.Enabled else DsColors.Warning, CircleShape))
         Spacer(Modifier.width(6.dp))
         Text(
