@@ -78,7 +78,7 @@ The packet layout comes from community docs (frcture, ds-rs) and WPILib's sim de
 - [x] Axis scaling: `round(v * 127)` for v ≥ 0, `round(v * 128)` for v < 0, clamped.
 - [x] Joystick tags have no slot number; the robot fills slots in tag order.
 - [x] The DS keeps TCP port 1740 open.
-- [ ] Request byte `0x10` makes the roboRIO count the phone as a driver station. Confirmed if test 3 enables.
+- [x] Request byte `0x10` makes the roboRIO count the phone as a driver station. Test 3 enabled a real roboRIO.
 - [ ] Six joystick tags, empty slots sent as a size-1 tag. Confirmed if test 4 has no stuck or jumping inputs. The official DS's own format needs a capture.
 - [ ] Status reply: battery scaling and trace byte. Compare the app's voltage with a multimeter or the robot's log; Code turns green only with robot code running.
 - [ ] How long the roboRIO waits after the last packet before disabling (sim: 100 ms). Tests 15–17 give the time.
@@ -87,4 +87,31 @@ The packet layout comes from community docs (frcture, ds-rs) and WPILib's sim de
 
 ## Problems found
 
--
+- Clearing an e-stop took about 5 minutes before robot code was back (session 1, test 8). A roboRIO reboot plus robot code start should be about a minute. Not known yet whether the roboRIO, the robot code, or the phone reconnecting is slow. Next time, time the roboRIO's status light and the app's status bar separately.
+
+## Results
+
+### Session 1: first real roboRIO, partial
+
+| | |
+|---|---|
+| Date | Reported 2026-12-18 |
+| App commit | Not recorded (`10db1be` was the latest) |
+| Robot code branch / commit | 2026-Robot-Powerlib-Rewrite `DsAppTesting` (not confirmed which commit) |
+| `DEMO_MODE` | true |
+| Robot | roboRIO |
+| Phone and controller | Touch mode, no controller plugged in |
+
+Most mechanisms were off the robot, so only drive was tested.
+
+| # | Result | Notes |
+|---|---|---|
+| 3 | Pass | Robot enabled |
+| 6 | Pass | STOP e-stopped |
+| 7 | Pass | Clear rebooted the roboRIO |
+| 8 | Pass, slow | About 5 minutes. See Problems found |
+| 9 | Pass | Re-enabled and drove after the reboot |
+| 10 / 11 | Pass | A volume button e-stopped (which one not noted) |
+| 22 | Pass | Wheels drove with the on-screen sticks |
+
+Not run: everything else, including the controller tests (4, 12, 21, 26), the dropout timings (15–17) and the mechanism tests (27, 28).
