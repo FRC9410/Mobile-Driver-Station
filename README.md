@@ -17,7 +17,7 @@ Plug in a controller or use the on-screen sticks, hold ENABLE, and drive.
 > **Demos only.** Never use this app at a competition or on an FMS field. Use the official driver station there.
 
 > [!NOTE]
-> **Tested with:** the WPILib simulator and a roboRIO (FRC 2026 control system). Real-roboRIO testing is in progress; see [TESTING.md](TESTING.md). Not tested with Systemcore (2027).
+> **Tested with:** the WPILib simulator and a roboRIO (FRC 2026 control system). On a roboRIO it enables, drives and e-stops. Not tested with Systemcore (2027).
 
 ## Contents
 
@@ -29,7 +29,6 @@ Plug in a controller or use the on-screen sticks, hold ENABLE, and drive.
   - [Testing against the WPILib simulator](#testing-against-the-wpilib-simulator)
 - [Safety rules](#safety-rules)
 - [Development](#development)
-- [Robot testing checklist](TESTING.md)
 
 ## What it does
 
@@ -155,4 +154,4 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 The last one installs on a phone connected with USB debugging. On Windows use `gradlew.bat` and set `JAVA_HOME` to Android Studio's `jbr` folder.
 
-The packet layout comes from community docs and WPILib's sim decoder, not from FIRST or NI. What still needs a real roboRIO to confirm is in [TESTING.md](TESTING.md#protocol-checks).
+The packet layout comes from community docs and WPILib's sim decoder, not from FIRST or NI.
